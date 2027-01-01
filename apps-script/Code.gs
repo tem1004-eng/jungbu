@@ -13,6 +13,8 @@ const TABS = {
   소식: ['구분', '내용'],
   지난무대: ['때', '내용'],
   공연: ['공개', '제목', '종류', '날짜', '시간', '관람 연령', '소개', '포스터 주소', '번호(자동)'],
+  전시: ['공개', '전시 제목', '작가', '시작일', '끝나는 날', '소개', '포스터 주소'],
+  작품: ['공개', '작품 제목', '작가', '제작 연도', '재료', '크기', '사진 주소', '설명'],
   예약: ['접수 시각', '공연', '일시', '좌석', '이름', '연락처', '상태', '공연 번호'],
   회원: ['가입 시각', '이름', '확인값(자동)']
 };
@@ -32,6 +34,8 @@ function setup() {
     소식: [],
     지난무대: [['2026년 10월 15~16일', '연극 〈그녀들만 아는 공소시효〉'], ['2025년', '음악회 〈12월의 밤〉'], ['2025년 9월 20일', '소극장 중부, 갤러리 중부 개관']],
     공연: [['아니오', '공연 제목', '연극', '2027-02-20', '19:00', '누구나', '공연 소개 한두 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '', '']],
+    전시: [['아니오', '전시 제목', '작가 이름', '2027-02-01', '2027-02-28', '전시 소개 두세 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '']],
+    작품: [['아니오', '작품 제목', '작가 이름', '2026', '캔버스에 유채', '72.7 x 60.6cm', '', '작품 설명 한두 문장']],
     예약: [],
     회원: []
   };
@@ -130,6 +134,22 @@ function news_(ss) {
   return rows_(ss, '소식').map(function (r) { return [r[0].trim(), r[1].trim().slice(0, 80)]; }).filter(function (r) { return r[0] && r[1]; });
 }
 
+function link_(v) { v = String(v).trim(); return /^https:\/\//.test(v) ? v : ''; }
+
+// 갤러리: 공개 칸이 예인 전시와 작품. 작품은 사진 주소가 있어야 나옵니다.
+function exhibits_(ss) {
+  if (!ss.getSheetByName('전시')) return [];
+  return rows_(ss, '전시').filter(function (r) { return yes_(r[0]) && r[1].trim(); }).map(function (r) {
+    return { title: r[1].trim(), artist: r[2].trim(), from: date_(r[3]), to: date_(r[4]), text: r[5].trim(), poster: link_(r[6]) };
+  });
+}
+function works_(ss) {
+  if (!ss.getSheetByName('작품')) return [];
+  return rows_(ss, '작품').filter(function (r) { return yes_(r[0]) && r[1].trim() && link_(r[6]); }).slice(0, 40).map(function (r) {
+    return { title: r[1].trim(), artist: r[2].trim(), year: r[3].trim(), medium: r[4].trim(), size: r[5].trim(), image: link_(r[6]), text: r[7].trim() };
+  });
+}
+
 // 공개한 공연만. 번호가 없는 공연에는 번호를 만들어 적어 둡니다.
 function shows_(ss) {
   const sh = ss.getSheetByName('공연'), out = [];
@@ -146,7 +166,7 @@ function shows_(ss) {
         if (!id) { id = Utilities.getUuid().slice(0, 8); cell.setNumberFormat('@').setValue('s' + id); id = 's' + id; SpreadsheetApp.flush(); }
       } finally { lock.releaseLock(); }
     }
-    out.push({ id: id, title: r[1].trim(), kind: r[2].trim(), date: date, time: time, age: r[5].trim(), text: r[6].trim(), poster: /^https:\/\//.test(r[7].trim()) ? r[7].trim() : '' });
+    out.push({ id: id, title: r[1].trim(), kind: r[2].trim(), date: date, time: time, age: r[5].trim(), text: r[6].trim(), poster: link_(r[7]) });
   });
   return out;
 }
@@ -163,7 +183,7 @@ function doGet() {
     const ss = book_(), info = info_(ss), shows = shows_(ss);
     shows.forEach(function (s) { s.taken = [].concat.apply([], taken_(ss, s.id).map(seatList_)); });
     const worship = rows_(ss, '예배').filter(function (r) { return r[0].trim(); }).map(function (r) { return r.slice(0, 3); });
-    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 2); }), sermons: sermons_(info), news: news_(ss), login: !!ss.getSheetByName('회원') });
+    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 2); }), sermons: sermons_(info), news: news_(ss), exhibits: exhibits_(ss), works: works_(ss), login: !!ss.getSheetByName('회원') });
   } catch (e) { console.error(e); return json_({ ok: false, error: '내용을 불러오지 못했습니다.' }); }
 }
 
