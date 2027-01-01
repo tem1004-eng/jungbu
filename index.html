@@ -241,23 +241,33 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
     <!-- 예배 -->
     <svg class="set s-worship" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id="w1" x2="0" y2="1"><stop stop-color="#f4a63a"/><stop offset="1" stop-color="#ffe08a"/></linearGradient>
-        <linearGradient id="w2" x2="0" y2="1"><stop stop-color="#7cc4dc"/><stop offset="1" stop-color="#fdf3cf"/></linearGradient>
+        <linearGradient id="w1" x2="0" y2="1"><stop stop-color="#8a4f2c"/><stop offset="1" stop-color="#c98a4c"/></linearGradient>
+        <linearGradient id="w2" x2="0" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#ffd98a"/></linearGradient>
+        <linearGradient id="w3" x2="0" y2="1"><stop stop-color="#9a5a34"/><stop offset="1" stop-color="#6b3620"/></linearGradient>
       </defs>
-      <path fill="url(#w1)" d="M0 0h1000v680H0z"/>
-      <path fill="#fff6d0" opacity=".38" d="M500 330 0 60v150zM500 330 150 0h130zM500 330 430 0h140zM500 330 720 0h130zM500 330l500-270v150zM500 330 0 380v130zM500 330l500 50v130z"/>
-      <path fill="#d98a2b" d="M0 680h1000v220H0z"/><path fill="#b96a1f" d="M0 680h1000v14H0z"/>
-      <path fill="#c77d2a" d="M330 680V370q0-170 170-200 170 30 170 200v310z"/>
-      <path fill="url(#w2)" d="M350 680V374q0-150 150-180 150 30 150 180v306z"/>
-      <path fill="#8fb96a" d="M350 610q80-50 160-14 70-44 140 0v84H350z"/>
-      <path fill="#5f9458" d="M350 646q90-44 170-8 70-30 130 6v36H350z"/>
-      <path fill="#3b1c14" d="M486 250h28v92h74v28h-74v290h-28V370h-74v-28h74z"/><path fill="#8d5136" d="M486 250h7v92h-7zM412 342h74v7h-74zM486 370h7v290h-7zM514 342h74v6h-74z"/>
-      <path fill="#a75b1a" opacity=".6" d="M420 826h240l90 30H480z"/>
-      <path fill="#7a3a22" d="M418 660h164l-18 172H436z"/><path fill="#5a2818" d="M500 660h82l-18 172h-64z"/>
-      <path fill="#96502f" d="M398 634h204l-10 30H408z"/>
-      <path fill="#fff" d="M426 632q40-26 74-4 34-22 74 4l-4-28q-38-18-70 4-32-22-70-4z"/><path stroke="#d9c9a8" stroke-width="3" fill="none" d="M500 608v20"/>
-      <g id="pot"><path fill="#b3122d" d="M282 760h80l-12 74h-56z"/><path fill="#7d0a1e" d="M322 760h40l-12 74h-28z"/><path fill="#4f8a4c" d="M322 762q-70-40-64-110 56 20 64 84 4-76 54-100 18 78-54 126z"/><circle cx="262" cy="648" r="20" fill="#fff"/><circle cx="318" cy="662" r="23" fill="#ff8a6b"/><circle cx="376" cy="636" r="20" fill="#fff"/></g>
-      <use href="#pot" x="356"/>
+      <!-- 나무 벽 -->
+      <path fill="url(#w1)" d="M0 0h1000v660H0z"/>
+      <path stroke="#6b3a20" stroke-width="4" opacity=".4" d="M60 0v660M150 0v660M240 0v660M760 0v660M850 0v660M940 0v660"/>
+      <!-- 빛이 드는 아치와 십자가 -->
+      <path fill="#6b3620" d="M306 660V376q0-196 194-216 194 20 194 216v284z"/>
+      <path fill="url(#w2)" d="M324 660V380q0-180 176-200 176 20 176 200v280z"/>
+      <clipPath id="wc"><path d="M324 660V380q0-180 176-200 176 20 176 200v280z"/></clipPath><path clip-path="url(#wc)" fill="#fff" opacity=".55" d="M500 338 200 260v130zM500 338l300-78v130zM500 338 420 100h160zM500 338 350 660h300z"/>
+      <path fill="#c9975c" opacity=".55" d="M494 236h34v330h-34zM418 332h182v34H418z"/>
+      <path fill="#4a2416" d="M484 226h32v330h-32zM408 322h184v32H408z"/><path fill="#8a5233" d="M484 226h8v96h-8zM408 322h76v8h-76zM484 354h8v202h-8zM516 322h76v8h-76z"/>
+      <!-- 단 -->
+      <path fill="#a8683c" d="M0 660h1000v240H0z"/><path fill="#d9a066" d="M0 660h1000v12H0z"/>
+      <path fill="#8a1228" d="M180 742h640l46 78H134z"/><path fill="#6a0c1e" d="M134 820h732v22H134z"/>
+      <path fill="#4a1a12" opacity=".35" d="M372 800h300l80 20H430z"/>
+      <!-- 강대상 -->
+      <path fill="url(#w3)" d="M388 612h224l-14 190H402z"/><path fill="#56291a" d="M560 612h52l-14 190h-46z"/>
+      <path fill="none" stroke="#c08a58" stroke-width="4" d="M420 640h124l-6 136H430z"/>
+      <path fill="#e0b070" d="M477 664h10v24h22v10h-22v52h-10v-52h-22v-10h22z"/>
+      <path fill="#4a2416" d="M396 796h208v14H396z"/><path fill="#7d4528" d="M368 596h264l-14 22H382z"/><path fill="#b87a4c" d="M368 590h264v8H368z"/>
+      <!-- 펼친 성경 -->
+      <path fill="#3b1c14" d="M430 590l12-28h116l12 28z"/>
+      <path fill="#fffdf6" d="M438 584l12-26q28-8 50 2v26q-26-10-62-2z"/><path fill="#efe6d2" d="M562 584l-12-26q-28-8-50 2v26q26-10 62-2z"/>
+      <path fill="none" stroke="#b9a98a" stroke-width="2" d="M458 566q18-4 34 1M455 573q20-4 37 1M508 567q16-5 34-1M508 574q17-5 37-1"/>
+      <path fill="#b3122d" d="M498 560h5v40l-3-5-2 5z"/>
     </svg>
 
     <!-- 공연: 줄에 매단 달과 구름, 나무판 집, 배우 둘 -->
