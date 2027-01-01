@@ -2,10 +2,10 @@
  * 구미중부교회 홈페이지: 구글 시트 연결
  *
  * 1. 앱스크립트 편집기의 내용을 모두 지우고 이 파일 전체를 붙여 넣은 뒤 저장합니다.
- * 2. 위쪽 함수 목록에서 setup 을 고르고 [실행]을 누릅니다. (처음 한 번 권한 허용)
- *    실행 로그에 나오는 주소가 내용을 고치는 구글 시트입니다.
- * 3. [배포] > [배포 관리] > 연필 > 버전: 새 버전 > [배포]. 웹앱 주소는 그대로입니다.
+ * 2. [배포] > [배포 관리] > 연필 > 버전: 새 버전 > [배포]. 웹앱 주소는 그대로입니다. 권한을 물으면 허용합니다.
  *    실행: 나,  액세스: 모든 사용자
+ * 3. 홈페이지를 한 번 열면 시트에 없는 탭이 저절로 생깁니다.
+ * (맨 처음 만들 때만 setup 을 한 번 실행합니다)
  */
 const TABS = {
   기본정보: ['항목', '값'],
@@ -22,7 +22,8 @@ const TABS = {
   회원: ['가입 시각', '이름', '확인값(자동)']
 };
 const NEWS_KINDS = ['교회', '소극장', '갤러리'];
-const ADMINS = ['admin', '김상복'];               // 관리자 아이디. 비밀번호는 시트 '기본정보'에 적습니다
+// 관리자: [스크립트 속성 앞 글자, 기본 아이디]. 왼쪽 톱니바퀴(프로젝트 설정) > 스크립트 속성에 SUPER_NAME, SUPER_PASSWORD, ADMIN2_NAME, ADMIN2_PASSWORD 를 적습니다
+const ADMINS = [['SUPER', 'admin'], ['ADMIN2', '김상복']];
 const MAIL_KEY = '알림 받을 이메일';               // 새 예약과 대관 신청을 알릴 곳. 여러 곳이면 쉼표로 나눕니다
 const SEAT_STATES = ['접수', '확인', '취소'];
 const RENT_STATES = ['접수', '상담 중', '확정', '거절', '취소'];
@@ -66,14 +67,7 @@ function setup() {
     sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
     sh.setFrozenRows(1);
   });
-  // 관리자마다 비밀번호 칸을 하나씩 만듭니다. 여섯 자 이상 적으면 켜지고, 비워 두면 그 관리자는 로그인할 수 없습니다.
   const base = ss.getSheetByName('기본정보');
-  ADMINS.forEach(function (name) {
-    const key = adminKey_(name);
-    if (rows_(ss, '기본정보').some(function (r) { return r[0].trim() === key; })) return;
-    base.getRange(base.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([[key, '']]);
-    SpreadsheetApp.flush();
-  });
   // 새 예약을 알릴 이메일. 처음에는 이 앱스크립트를 만든 계정으로 적어 둡니다.
   if (!rows_(ss, '기본정보').some(function (r) { return r[0].trim() === MAIL_KEY; })) {
     let mail = '';
@@ -81,12 +75,22 @@ function setup() {
     base.getRange(base.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([[MAIL_KEY, mail]]);
     SpreadsheetApp.flush();
   }
-  Logger.log('오늘 더 보낼 수 있는 알림 메일: ' + MailApp.getRemainingDailyQuota() + '통');
+  try { Logger.log('오늘 더 보낼 수 있는 알림 메일: ' + MailApp.getRemainingDailyQuota() + '통'); } catch (e) { console.error(e); }
   if (!props.getProperty('PIN_KEY')) props.setProperty('PIN_KEY', Utilities.getUuid() + Utilities.getUuid());
   Logger.log('유튜브에서 찾은 설교: ' + sermons_(info_(ss)).length + '개');
   Logger.log('내용을 고치는 시트: ' + ss.getUrl());
 }
 
+// 코드를 새로 바꾼 뒤 없는 탭이 있으면 홈페이지가 처음 열릴 때 저절로 만듭니다
+function ready_() {
+  const ss = book_(), lack = function () { return Object.keys(TABS).some(function (n) { return !ss.getSheetByName(n); }); };
+  if (lack()) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try { if (lack()) setup(); } catch (e) { console.error(e); } finally { lock.releaseLock(); }
+  }
+  return ss;
+}
 function book_() {
   const id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
   if (!id) throw new Error('setup 을 먼저 실행해 주세요.');
@@ -216,7 +220,7 @@ function seatList_(r) { return r[3].split(',').map(function (s) { return s.trim(
 // 홈페이지가 읽는 내용. 예약자 이름과 연락처는 절대 내보내지 않습니다.
 function doGet() {
   try {
-    const ss = book_(), info = info_(ss), shows = shows_(ss);
+    const ss = ready_(), info = info_(ss), shows = shows_(ss);
     shows.forEach(function (s) { s.taken = [].concat.apply([], taken_(ss, s.id).map(seatList_)); });
     const worship = rows_(ss, '예배').filter(function (r) { return r[0].trim(); }).map(function (r) { return r.slice(0, 3); });
     return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 3); }), sermons: sermons_(info), news: news_(ss), people: people_(ss), depts: list_(ss, '부서', 0).map(function (r) { r[5] = link_(r[5]); return r; }), exhibits: exhibits_(ss), works: works_(ss), login: !!ss.getSheetByName('회원'), apply: !!ss.getSheetByName('대관') });
@@ -401,20 +405,23 @@ function set_(ss, p, who) {
   return board_(ss);
 }
 
-function adminKey_(name) { return '관리자 비밀번호 (' + name + ')'; }
+function admins_() {
+  const props = PropertiesService.getScriptProperties(), get = function (k) { return String(props.getProperty(k) || '').trim(); };
+  return ADMINS.map(function (a) { return { key: a[0], base: a[1], name: get(a[0] + '_NAME') || a[1], password: get(a[0] + '_PASSWORD') }; });
+}
 
-// 관리자: 아이디와 시트 '기본정보'의 비밀번호. 다섯 번 틀리면 그 아이디를 10분 동안 막습니다.
+// 관리자: 아이디와 스크립트 속성의 비밀번호. 다섯 번 틀리면 그 아이디를 10분 동안 막습니다.
 function admin_(ss, p) {
   const want = String(p.name || '').replace(/\s+/g, '').toLowerCase();
-  const name = ADMINS.filter(function (n) { return n.toLowerCase() === want; })[0];
-  const wrong = { ok: false, error: '아이디나 비밀번호가 맞지 않습니다.' };
-  if (!name) return wrong;
-  const row = rows_(ss, '기본정보').filter(function (r) { return r[0].trim() === adminKey_(name); })[0], real = row ? row[1].trim() : '';
-  if (real.length < 6) return { ok: false, error: '이 관리자의 비밀번호가 아직 없습니다. 구글 시트 기본정보에 여섯 자 이상으로 적어 주세요.' };
+  const same = function (k) { return all.filter(function (a) { return a[k].replace(/\s+/g, '').toLowerCase() === want; })[0]; };
+  const all = admins_(), found = same('name') || same('base'), wrong = { ok: false, error: '아이디나 비밀번호가 맞지 않습니다.' };
+  if (!found) return wrong;
+  const name = found.name, real = found.password;
+  if (real.length < 6) return { ok: false, error: real ? '등록한 비밀번호가 여섯 자보다 짧습니다. 스크립트 속성에서 여섯 자 이상으로 바꿔 주세요.' : '이 관리자의 비밀번호가 아직 없습니다. 앱스크립트 스크립트 속성의 ' + found.key + '_PASSWORD를 확인해 주세요.' };
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    const cache = CacheService.getScriptCache(), key = 'admin-miss-' + ADMINS.indexOf(name), miss = +cache.get(key) || 0;
+    const cache = CacheService.getScriptCache(), key = 'admin-miss-' + found.key, miss = +cache.get(key) || 0;
     if (miss >= 5) return { ok: false, error: '여러 번 틀려서 잠시 막혔습니다. 10분 뒤에 다시 해 주세요.' };
     if (String(p.password || '').trim() !== real) { cache.put(key, String(miss + 1), 600); return wrong; }
     cache.remove(key);
