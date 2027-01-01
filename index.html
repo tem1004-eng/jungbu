@@ -48,7 +48,7 @@ const CHURCH = {
   ],
   // 섬기는 분: [직분, 이름, 소개(줄마다 한 가지), 사진 주소]
   people: [
-    ['담임목사', '김상복', '총신대학교 신학박사(Th.D.)\n대구가톨릭대학교 교육학석사\n총신대학교 신학대학원\n대구가톨릭대학교 경영학\n대신대학교', ''],
+    ['담임목사', '김상복', '대신대학교 교수\n총신대학교 신학박사(Th.D.)\n대구가톨릭대학교 교육학석사\n총신대학교 신학대학원\n대구가톨릭대학교 경영학', 'img/pastor.webp'],
     ['장로', '최철웅', '', '']
   ],
   // 부서: [이름, 모이는 시간, 모이는 곳, 담당, 소개, 사진 주소]
@@ -299,7 +299,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .depts .arch{height:clamp(190px,36vh,360px)}#church .depts h3{font-size:25px;padding:16px 0 6px}.depts p{font-size:15px;line-height:1.55;color:#4b3a32;text-wrap:balance}
 .depts ul{list-style:none;margin:8px 0 0;padding:8px 0 0;border-top:1px solid #c8a25a80;font-size:15px}.depts b{font-weight:500;color:var(--wine)}
 .who{padding:20px 0;border-bottom:1px solid #c8a25a80;display:grid;gap:6px 24px}.who:first-child{padding-top:8px}
-.who.pic{grid-template-columns:130px minmax(0,1fr)}.who img{width:130px;height:180px;object-fit:cover;border-radius:99px 99px 0 0}
+.who.pic{grid-template-columns:minmax(0,1fr) 190px;align-items:center}.who img{width:190px;height:244px;object-fit:cover;object-position:50% 20%;border-radius:4px}
 #church .who h3{font-size:28px;line-height:1.35}.who h3 small{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:#7a675b}
 .who ul{list-style:none;margin:8px 0 0;padding:0;font-size:16px;line-height:1.8;color:#4b3a32}.who p{margin:6px 0 0}
 .greet{display:grid;gap:12px}.greet p{margin:0;font:400 17px/1.95 "Nanum Myeongjo",AppleMyungjo,Batang,serif;color:#3f302a}
@@ -373,7 +373,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   .news{--h:84px}.roll li{font-size:14px;line-height:1.45}
   #church{padding-top:20px;gap:12px}#church .pane{gap:10px}.intro{gap:8px}#church .motto{font-size:16px;line-height:1.7}
   .times li{padding:3px 0;font-size:16px}.films{margin-top:6px!important}
-  #church .past li{grid-template-columns:6.4em minmax(0,1fr)}.tabs button{font-size:clamp(15px,4.6vw,19px)}.depts{gap:12px}.depts .arch{height:clamp(150px,48vw,300px)}#church .depts h3{font-size:20px;padding-top:12px}.depts p,.depts ul{font-size:14px;letter-spacing:-.03em}.who.pic{grid-template-columns:96px minmax(0,1fr)}.who img{width:96px;height:132px}
+  #church .past li{grid-template-columns:6.4em minmax(0,1fr)}.tabs button{font-size:clamp(15px,4.6vw,19px)}.depts{gap:12px}.depts .arch{height:clamp(150px,48vw,300px)}#church .depts h3{font-size:20px;padding-top:12px}.depts p,.depts ul{font-size:14px;letter-spacing:-.03em}.who.pic{grid-template-columns:minmax(0,1fr) 124px;gap:12px}.who img{width:124px;height:160px}.who ul{font-size:15px;line-height:1.65;letter-spacing:-.03em}
   .prod.pic{grid-template-columns:minmax(0,1fr)}.prod .poster{max-width:220px}
   #way{min-height:calc(100svh - var(--sh) - var(--cue))}
 }
@@ -686,7 +686,7 @@ const drawInfo = () => {
   $('yt').hidden = !/^https:\/\//.test(CHURCH.youtube);
   if (!$('yt').hidden) $('yt').href = CHURCH.youtube;
   const lines = t => esc(t).split(/\n+/).filter(Boolean).map(x => `<li>${x}</li>`).join('');
-  $('people').innerHTML = CHURCH.people.map(([role, name, text, photo]) => `<article class="who${photo ? ' pic' : ''}">${photo ? `<img src="${esc(pic(photo))}" alt="">` : ''}<div><h3><small>${esc(role)}</small>${esc(name)}</h3>${text ? `<ul>${lines(text)}</ul>` : ''}</div></article>`).join('');
+  $('people').innerHTML = CHURCH.people.map(([role, name, text, photo]) => `<article class="who${photo ? ' pic' : ''}"><div><h3><small>${esc(role)}</small>${esc(name)}</h3>${text ? `<ul>${lines(text)}</ul>` : ''}</div>${photo ? `<img src="${esc(pic(photo))}" alt="${esc(name)} ${esc(role)}">` : ''}</article>`).join('');
   // 사진을 적지 않은 부서는 이름에 맞는 그림을 겁니다
   const art = n => /청년/.test(n) ? 'youth' : /중고등|중등|고등|학생|청소년/.test(n) ? 'teens' : /주일학교|유치|유아|유년|초등|아동|어린이/.test(n) ? 'kids' : 'church';
   $('depts').innerHTML = CHURCH.depts.map(([name, time, place, lead, text, photo]) => { const f = [['시간', time], ['장소', place], ['담당', lead]].filter(x => x[1]); return `<article><span class="arch"><img src="${photo ? esc(pic(photo)) : `img/${art(name)}.webp`}" alt=""></span><h3>${esc(name)}</h3>${text ? `<p>${esc(text)}</p>` : ''}${f.length ? `<ul>${f.map(([k, v]) => `<li><b>${k}</b> ${esc(v)}</li>`).join('')}</ul>` : ''}</article>`; }).join('');
