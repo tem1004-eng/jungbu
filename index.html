@@ -227,24 +227,35 @@ button{font:inherit;color:inherit;cursor:pointer}
 #church .past{margin:0}
 .cue a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:99px;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;color:var(--ink)}
 .cue button{min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--sun);color:var(--ink);font:inherit;font-weight:700;font-size:15px;white-space:nowrap;cursor:pointer}
-#login{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:18px;padding:22px;background:#fff;color:var(--ink)}
-#login::backdrop{background:#2a1410b3}
-#login [hidden]{display:none}
-#login .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-#login h2{font-size:28px;margin:0}
-#login .top button{min-height:44px;padding:0 8px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-#login form,#lf-me{display:grid;gap:14px}
-#login p{margin:0;font-size:16px}
-#login label{display:grid;gap:6px;font-weight:700;color:inherit}
-#login input,#login select{width:100%;min-height:52px;padding:8px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:400}
-#login .btn{color:var(--ink);border-color:var(--ink);background:#fff}
-#login .btn.full{background:var(--red);border-color:var(--red);color:#fff}
-#login .btn:disabled{opacity:.6}
+:is(#login,#apply){width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:18px;padding:22px;background:#fff;color:var(--ink)}
+:is(#login,#apply)::backdrop{background:#2a1410b3}
+:is(#login,#apply) [hidden]{display:none}
+:is(#login,#apply) .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+:is(#login,#apply) h2{font-size:28px;margin:0}
+:is(#login,#apply) .top button{min-height:44px;padding:0 8px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+:is(#login,#apply) form,#lf-me{display:grid;gap:14px}
+:is(#login,#apply) p{margin:0;font-size:16px}
+:is(#login,#apply) label{display:grid;gap:6px;font-weight:700;color:inherit}
+:is(#login,#apply) input,:is(#login,#apply) select{width:100%;min-height:52px;padding:8px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:400}
+:is(#login,#apply) .btn{color:var(--ink);border-color:var(--ink);background:#fff}
+:is(#login,#apply) .btn.full{background:var(--red);border-color:var(--red);color:#fff}
+:is(#login,#apply) .btn:disabled{opacity:.6}
 .kind{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:99px;padding:3px}
 .kind button{min-height:44px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .kind button[aria-pressed=true]{background:var(--ink);color:#fff}
 #login .hello{font-size:20px;font-weight:700}
 #lf-msg:not(:empty){margin-top:14px!important;font-weight:700;color:#8d0c23}
+.todo{position:absolute;right:0;bottom:calc(100% + 10px);display:grid;gap:8px;justify-items:end;width:max-content;max-width:min(300px,calc(100vw - 16px))}
+.cue .todo a{display:block;height:auto;border-radius:12px;padding:10px 16px;white-space:normal;text-align:left;line-height:1.45;box-shadow:0 8px 24px #0005}
+.cue .todo a.to{background:#fff;color:var(--wine);border:2px solid var(--wine);border-radius:99px;min-height:44px;padding:7px 20px}
+.cue .todo a.memo{background:#ffd75e;color:var(--ink);border:2px solid var(--red)}
+.cue .todo .memo span{display:block;text-align:left;justify-self:start;margin:0;padding:0}@media(max-width:820px){.todo{right:8px}}.todo .memo b{color:#8d0c23}
+@media(prefers-reduced-motion:no-preference){.todo .memo{animation:blink 1.4s ease-in-out infinite}.todo .memo:is(:hover,:focus-visible){animation:none}}
+@keyframes blink{50%{opacity:.35}}
+.board{display:grid;gap:8px}#login .board .btn{display:flex;justify-content:space-between;align-items:center;border-color:var(--wine);color:var(--wine)}.board i{font-style:normal;background:var(--red);color:#fff;border-radius:99px;padding:1px 11px;font-size:15px}
+#apply{width:min(620px,calc(100vw - 32px))}#apply textarea{width:100%;min-height:110px;padding:10px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:400;resize:vertical}
+#apply .agree{display:flex;font-weight:400}#apply .agree input{width:24px;min-height:24px}#ap-msg{font-weight:700;color:#8d0c23}#ap-msg:empty{display:none}
+#ap-done p{font-size:18px}#ap-done b{font-size:24px;color:#8d0c23}
 #ln-list{list-style:none;margin:0;padding:0}
 #ln-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #2a141033;padding:4px 0;font-size:15px}
 #ln-list button{flex:none;min-height:44px;padding:0 8px;border:0;background:none;color:#8d0c23;font:inherit;font-weight:700;cursor:pointer}
@@ -545,7 +556,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
     <div class="card"><div role="status"><b id="w-title"></b><span id="w-meta"></span><span id="w-text"></span></div>
       <div class="ctl"><button type="button" id="w-prev" aria-label="이전 작품">이전</button><span id="w-no"></span><button type="button" id="w-next" aria-label="다음 작품">다음</button><button type="button" id="w-close">닫기</button></div></div>
   </div>
-  <nav class="cue" aria-label="메뉴"><a href="#open">처음</a><span class="seg" role="group" aria-label="무대 바꿔 보기"><button type="button" data-set="church" aria-pressed="false">예배당</button><button type="button" data-set="theater" aria-pressed="false">소극장</button><button type="button" data-set="gallery" aria-pressed="false">갤러리</button></span><button type="button" id="login-open" aria-haspopup="dialog">로그인</button></nav>
+  <nav class="cue" aria-label="메뉴"><a href="#open">처음</a><span class="seg" role="group" aria-label="무대 바꿔 보기"><button type="button" data-set="church" aria-pressed="false">예배당</button><button type="button" data-set="theater" aria-pressed="false">소극장</button><button type="button" data-set="gallery" aria-pressed="false">갤러리</button></span><button type="button" id="login-open" aria-haspopup="dialog">로그인</button><div class="todo" id="todo" role="status" hidden></div></nav>
 </header>
 
 <main>
@@ -596,7 +607,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
     <div id="past" hidden><h3>지난 무대</h3><ul class="past"></ul></div>
     <div><h3>공연장과 대관</h3>
       <dl class="guide"><dt>위치</dt><dd>구미중부교회 2층</dd><dt>객석</dt><dd>60석 이상, 이동식 의자</dd><dt>쓰임</dt><dd>연극, 음악회, 발표회</dd><dt>개관</dt><dd>2025년 9월 20일</dd><dt>대관</dt><dd>어린이집과 유치원 발표회에는 무료로 빌려 드립니다. 날짜는 전화로 상의해 주세요.</dd></dl></div>
-    <div class="row"><a class="btn ttel" id="rent"></a></div>
+    <div class="row"><button type="button" class="btn full" data-apply="소극장" hidden>대관 신청하기</button><a class="btn ttel" id="rent"></a></div>
   </section>
 
   <section class="scene" id="seats" hidden>
@@ -623,7 +634,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
     <div id="shown-box" hidden><h3>지난 전시</h3><ul class="past" id="shown"></ul></div>
     <div><h3>관람 안내</h3>
       <dl class="guide"><dt>장소</dt><dd>구미중부교회 1층</dd><dt>주소</dt><dd id="g-addr"></dd><dt>문의</dt><dd><a class="telno"></a></dd><dt>개관</dt><dd>2025년 9월 20일</dd></dl></div>
-    <div class="row"><a class="btn full tel">전시 문의</a><a class="btn" href="#way">오시는 길</a></div>
+    <div class="row"><button type="button" class="btn full" data-apply="갤러리" hidden>전시 신청하기</button><a class="btn tel">전시 문의</a><a class="btn" href="#way">오시는 길</a></div>
   </section>
 
   <section class="scene" id="way">
@@ -652,6 +663,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   </form>
   <div id="lf-me" hidden>
     <p class="hello" id="lf-hello"></p>
+    <div class="board" id="lf-board" hidden></div>
     <form id="lf-news" novalidate hidden>
       <label for="ln-kind">어디에 올릴까요<select id="ln-kind"><option>교회</option><option>소극장</option><option>갤러리</option></select></label>
       <label for="ln-text">새 소식<input id="ln-text" maxlength="80" autocomplete="off"></label>
@@ -661,6 +673,24 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
     <button type="button" class="btn" id="lf-out">로그아웃</button>
   </div>
   <p id="lf-msg" role="status"></p>
+</dialog>
+
+<dialog id="apply" aria-labelledby="ap-h">
+  <div class="top"><h2 id="ap-h"></h2><button type="button" id="ap-x">닫기</button></div>
+  <form id="ap-form" novalidate>
+    <label>행사 이름<input id="ap-title" maxlength="60" autocomplete="off"></label>
+    <div class="two"><label>시작하는 날<input id="ap-from" type="date"></label><label>끝나는 날<input id="ap-to" type="date"></label></div>
+    <div class="two"><label><span id="ap-kl"></span><select id="ap-kind"></select></label><label><span id="ap-sl"></span><input id="ap-size" maxlength="40" autocomplete="off"></label></div>
+    <label>시간<input id="ap-time" maxlength="40" autocomplete="off" placeholder="예: 오후 2시부터 5시까지"></label>
+    <div class="two"><label>신청하시는 분<input id="ap-name" maxlength="30" autocomplete="name"></label><label>연락처<input id="ap-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="010-0000-0000"></label></div>
+    <label>단체 (없으면 비워 두세요)<input id="ap-group" maxlength="40" autocomplete="organization"></label>
+    <label>알려 주실 내용<textarea id="ap-text" maxlength="1000"></textarea></label>
+    <label class="agree"><input id="ap-ok" type="checkbox"><span>대관 상담을 위해 이름과 연락처를 교회에 전달하는 데 동의합니다.</span></label>
+    <p id="ap-msg" role="status"></p>
+    <button class="btn full" id="ap-go">신청하기</button>
+    <p>신청만으로 확정되지는 않습니다. 교회에서 전화로 상의한 뒤 확정해 드립니다.</p>
+  </form>
+  <div id="ap-done" tabindex="-1" hidden></div>
 </dialog>
 </div>
 
@@ -819,7 +849,7 @@ $('form').onsubmit = async e => {
   try {
     const out = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ show: s.id, seats, name: $('who').value, phone: $('tel').value }) })).json();
     if (out.taken) { s.taken = out.taken; if (coming[$('show').value] === s) { markTaken(); say(); } }
-    tell(out.ok ? `예약이 접수되었습니다. ${s.title}, ${when(s)}, ${seats.join(', ')}` : out.error || '예약하지 못했습니다.');
+    tell(out.ok ? `예약이 접수되었습니다. ${s.title}, ${when(s)}, ${seats.join(', ')}${out.no ? `, 예약 번호 ${out.no}` : ''}` : out.error || '예약하지 못했습니다.');
   } catch { tell('접수됐는지 확인하지 못했습니다. 다시 누르기 전에 전화로 확인해 주세요.'); }
   go.removeAttribute('aria-busy'); go.textContent = '예약하기';
 };
@@ -869,6 +899,28 @@ const store = (s, v) => { try { if (v === undefined) return JSON.parse(s.getItem
 let me = store(sessionStorage) || store(localStorage), kind = 'gen', pin = '', canLogin = null;
 const note = t => $('lf-msg').textContent = t;
 const setNews = list => { for (const k in NEWS) NEWS[k] = list.filter(n => n[0] === k).map(n => n[1]); };
+/* 관리자에게만: 로그인 단추 위의 예약현황 단추와, 새 신청이 있을 때 깜빡이는 메모 */
+const BOARD = [['seats', '소극장 좌석 예약'], ['theater', '소극장 대관 신청'], ['gallery', '갤러리 신청']];
+let count = null, ended = false;
+const drawTodo = () => {
+  const adm = !!me && me.kind === 'adm', c = count || {}, news = BOARD.filter(([k]) => c[k] > 0);
+  const html = adm ? (news.length ? `<a class="memo" href="admin/#${news[0][0]}"><b>새로 들어왔습니다</b>${news.map(([k, t]) => `<span>${t} ${+c[k]}건</span>`).join('')}</a>` : '') + `<a class="to" href="admin/#${(news[0] || BOARD[0])[0]}">예약현황</a>` : ended ? '<a class="memo" href="#" id="relogin"><b>관리자 로그인이 끝났습니다</b><span>눌러서 다시 로그인해 주세요.</span></a>' : '';
+  if ($('todo').innerHTML !== html) $('todo').innerHTML = html;
+  $('todo').hidden = !html; $('lf-board').hidden = !adm;
+  $('lf-board').innerHTML = adm ? BOARD.map(([k, t]) => `<a class="btn" href="admin/#${k}">${t.replace(/(대관) 신청$/, '$1')} 현황${c[k] > 0 ? `<i>새 신청 ${+c[k]}건</i>` : ''}</a>`).join('') : '';
+};
+const checkCount = async () => {
+  if (!me || me.kind !== 'adm') return; const t = me.token;
+  try {
+    const d = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'adminCount', token: t }), signal: AbortSignal.timeout(25000) })).json();
+    if (!me || me.token !== t) return;
+    if (d.expired) { ended = true; signIn(null); } else if (d.ok && d.count) { count = d.count; drawTodo(); }
+  } catch {}
+};
+setInterval(() => { if (!document.hidden) checkCount(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkCount(); });
+addEventListener('pageshow', e => { if (e.persisted) { const m = store(sessionStorage); if (me && me.kind === 'adm' && !m) signIn(null); else checkCount(); } });
+$('todo').addEventListener('click', e => { if (e.target.closest('#relogin')) { e.preventDefault(); e.stopPropagation(); $('login-open').click(); setKind('adm'); $('lf-id').focus(); } });
 const drawLogin = step => {
   $('lf-in').hidden = !!me || step === 'name'; $('lf-name').hidden = !!me || step !== 'name'; $('lf-me').hidden = !me;
   const adm = !!me && me.kind === 'adm';
@@ -876,6 +928,7 @@ const drawLogin = step => {
   $('lf-hello').textContent = me ? (adm ? `관리자 ${me.name}님, 반갑습니다.` : `${me.name}님, 반갑습니다.`) : '';
   $('lf-news').hidden = !adm;
   if (adm) $('ln-list').innerHTML = Object.entries(NEWS).flatMap(([k, a]) => a.map(t => `<li><span><b>${k}</b> ${esc(t)}</span><button type="button" data-k="${k}" data-t="${esc(t)}" aria-label="${esc(t)} 지우기">지우기</button></li>`)).join('');
+  drawTodo();
   if (me && !adm && !$('who').value) $('who').value = me.name;
 };
 const setKind = k => {
@@ -885,13 +938,13 @@ const setKind = k => {
   $('lf-label').textContent = adm ? '비밀번호' : '휴대폰 뒷자리 네 자리';
   i.type = adm ? 'password' : 'text'; i.inputMode = adm ? 'text' : 'numeric'; i.maxLength = adm ? 60 : 4; i.value = ''; note('');
 };
-const signIn = (v, keep) => { store(sessionStorage, null); store(localStorage, null); me = v; if (v) store(keep ? localStorage : sessionStorage, v); pin = ''; setKind('gen'); drawLogin(); };
+const signIn = (v, keep) => { store(sessionStorage, null); store(localStorage, null); me = v; count = null; if (v) ended = false; if (v) store(keep ? localStorage : sessionStorage, v); pin = ''; setKind('gen'); drawLogin(); };
 const ask = async (form, body) => {
   if (canLogin === false) { note('로그인을 준비하고 있습니다. 조금 뒤에 다시 와 주세요.'); return null; }
   const btns = form.querySelectorAll('button'); btns.forEach(b => b.disabled = true); note('확인하는 중입니다.');
   try {
     const out = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(25000) })).json();
-    if (out.expired) signIn(null);
+    if (out.expired) { ended = true; signIn(null); }
     note(out.ok ? '' : out.error || '확인하지 못했습니다.');
     return out.ok ? out : null;
   } catch { note('확인하지 못했습니다. 잠시 뒤에 다시 해 주세요.'); return null; }
@@ -912,7 +965,7 @@ $('lf-in').onsubmit = async e => {
   if (!id) { note('아이디를 넣어 주세요.'); return $('lf-id').focus(); }
   if (!v) { note('비밀번호를 넣어 주세요.'); return $('lf-pw').focus(); }
   const out = await ask(e.target, { action: 'admin', name: id, password: v });
-  if (out && out.token) signIn({ kind: 'adm', name: out.name, token: out.token }, false);
+  if (out && out.token) { signIn({ kind: 'adm', name: out.name, token: out.token }, false); checkCount(); }
 };
 $('lf-name').onsubmit = async e => {
   e.preventDefault(); const name = $('lf-who').value.trim();
@@ -936,7 +989,46 @@ $('lf-news').onsubmit = async e => {
   if (await saveNews('newsAdd', $('ln-kind').value, text)) $('ln-text').value = '';
 };
 $('ln-list').onclick = e => { const b = e.target.closest('button'); if (b && confirm('이 소식을 지울까요?')) saveNews('newsDel', b.dataset.k, b.dataset.t); };
-drawLogin();
+drawLogin(); checkCount();
+
+/* 대관 신청: 같은 내용을 두 번 보내도 한 건만 접수됩니다 */
+const ap = $('apply'), KINDS = { 소극장: ['쓰임', ['연극', '음악회', '발표회', '강연', '그 밖의 행사'], '예상 인원', '예: 60명'], 갤러리: ['작품 종류', ['회화', '사진', '서예', '공예', '조각', '그 밖의 작품'], '작품 수', '예: 20점'] };
+let place = '';
+document.querySelectorAll('[data-apply]').forEach(b => b.onclick = () => {
+  const k = b.dataset.apply, [a, o, c, h] = KINDS[k];
+  if (place !== k) { place = k; $('ap-kl').textContent = a; $('ap-kind').innerHTML = o.map(x => `<option>${x}</option>`).join(''); $('ap-sl').textContent = c; $('ap-size').placeholder = h; $('ap-size').value = ''; }
+  $('ap-h').textContent = k === '소극장' ? '소극장 대관 신청' : '갤러리 전시 신청';
+  $('ap-form').hidden = false; $('ap-done').hidden = true; $('ap-msg').textContent = '';
+  $('ap-from').min = $('ap-to').min = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+  if (me && me.kind === 'gen' && !$('ap-name').value) $('ap-name').value = me.name;
+  ap.showModal(); ap.scrollTop = 0;
+});
+$('ap-form').oninput = () => { $('ap-msg').textContent = ''; };
+$('ap-x').onclick = () => ap.close();
+ap.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); });
+$('ap-from').onchange = () => { $('ap-to').min = $('ap-from').value; if ($('ap-to').value < $('ap-from').value) $('ap-to').value = $('ap-from').value; };
+$('ap-form').onsubmit = async e => {
+  e.preventDefault(); const v = k => $('ap-' + k).value.trim(), go = $('ap-go'), no = (k, t) => { $('ap-msg').textContent = t; $('ap-' + k).focus(); };
+  if (go.disabled) return;
+  if (!v('title')) return no('title', '행사나 전시 이름을 적어 주세요.');
+  if (!v('from')) return no('from', '시작하는 날을 골라 주세요.');
+  if (v('from') < $('ap-from').min) return no('from', '지난 날짜는 신청할 수 없습니다.');
+  if (v('to') && v('to') < v('from')) return no('to', '끝나는 날이 시작하는 날보다 빠릅니다.');
+  if (!v('name')) return no('name', '이름을 적어 주세요.');
+  if (!/^0\d{8,10}$/.test(v('phone').replace(/\D/g, ''))) return no('phone', '연락처를 확인해 주세요.');
+  if (!$('ap-ok').checked) return no('ok', '이름과 연락처 전달에 동의해 주세요.');
+  go.disabled = true; go.textContent = '접수하는 중'; $('ap-msg').textContent = '';
+  try {
+    const body = { action: 'apply', place, agree: true }; for (const k of ['title', 'from', 'to', 'kind', 'size', 'time', 'name', 'phone', 'group', 'text']) body[k] = v(k);
+    const out = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(30000) })).json();
+    if (!out.ok || !out.no) $('ap-msg').textContent = out.error || '접수하지 못했습니다. 전화로 문의해 주세요.';
+    else {
+      const d = $('ap-done'); d.innerHTML = `<p>신청이 접수되었습니다.</p><p><b>${esc(out.no)}</b></p><p>${esc(body.title)}, ${esc(body.from.replaceAll('-', '. '))}</p><p>교회에서 확인하고 전화드리겠습니다. 문의하실 때 위 번호를 알려 주세요.</p>`;
+      $('ap-form').hidden = true; d.hidden = false; $('ap-form').reset(); ap.scrollTop = 0; d.focus(); checkCount();
+    }
+  } catch { $('ap-msg').textContent = '접수됐는지 확인하지 못했습니다. 다시 눌러도 같은 신청은 한 번만 접수됩니다.'; }
+  go.disabled = false; go.textContent = '신청하기';
+};
 
 /* 그리기: 시트 내용을 먼저 읽고, 안 되면 위에 적어 둔 내용을 씀 */
 const draw = () => { drawInfo(); drawShows(); drawNews(); drawPlan(); clearSeats(); look(Math.floor(T.rows / 2), T.aisle - 1); };
@@ -955,7 +1047,7 @@ $('shows').innerHTML = '<div class="empty">공연 일정을 불러오는 중입�
     if (d.exhibits) CHURCH.exhibits = d.exhibits;
     if (d.works) CHURCH.works = d.works;
     if (d.news) setNews(d.news);
-    canLogin = !!d.login;
+    canLogin = !!d.login; document.querySelectorAll('[data-apply]').forEach(b => b.hidden = !d.apply);
     for (const k of ['rows', 'cols', 'aisle', 'seatsAreExample']) T[k] = d.info[k];
     CHURCH.worship = d.worship; T.shows = d.shows; live = true;
     document.querySelectorAll('.live').forEach(x => x.hidden = false);

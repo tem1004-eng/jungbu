@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>예약과 대관 현황 | 구미중부교회</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{--paper:#f8f3e9;--card:#fffdf8;--ink:#2a1410;--soft:#6d5a4e;--line:#d9c9a8;--gold:#c8a25a;--wine:#5a0d1b;--red:#b3122d;--teal:#1d5563;--ok:#2c6142}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);color-scheme:light;font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3{font-family:"Nanum Myeongjo",AppleMyungjo,Batang,serif;font-weight:800;letter-spacing:-.03em;line-height:1.3;margin:0;color:var(--wine)}
+h1{font-size:27px}h2{font-size:21px}h3{font-size:20px}
+p,ul,dl,dd{margin:0;padding:0}ul{list-style:none}
+a{color:inherit}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.b{display:inline-grid;place-items:center;min-height:44px;padding:6px 18px;border:1px solid var(--wine);border-radius:3px;background:none;color:var(--wine);font-weight:700;text-decoration:none;white-space:nowrap}
+.b.full{background:var(--wine);color:#fff}.b.no{border-color:#0000;color:var(--red)}.b:hover{background:#5a0d1b14}.b.full:hover{background:#741126}.b:disabled{opacity:.5;cursor:default}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:16px clamp(16px,3vw,40px);border-bottom:1px solid var(--gold)}
+header h1{margin-right:auto}header p{font-size:14px;color:var(--soft)}
+.tabs{position:sticky;top:0;z-index:3;display:flex;gap:clamp(14px,3vw,36px);padding:0 clamp(16px,3vw,40px);background:var(--paper);border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{display:flex;align-items:center;gap:8px;min-height:56px;padding:0;border:0;border-bottom:3px solid #0000;background:none;font-weight:500;font-size:17px;white-space:nowrap;color:var(--soft)}
+.tabs button[aria-selected=true]{color:var(--wine);font-weight:700;border-color:var(--wine)}
+.n{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:99px;background:var(--red);color:#fff;font-size:14px;font-weight:700;line-height:1}
+.bar{padding:10px clamp(16px,3vw,40px);font-weight:700;background:#f3e3bd}.bar.bad{background:var(--red);color:#fff}.bar:empty{display:none}
+main{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:32px;padding:28px clamp(16px,3vw,40px) 60px;max-width:1480px;margin:0 auto;align-items:start}
+.side,.list{display:grid;gap:18px}
+/* 달력 */
+.mon{display:flex;align-items:center;justify-content:space-between}.mon button{min-width:44px;min-height:44px;border:0;background:none;color:var(--wine);font-weight:700}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--card)}
+.cal>*{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;padding:4px;min-height:54px;text-align:left;font-size:14px;line-height:1.2;display:flex;flex-direction:column;justify-content:space-between}
+.cal .w{min-height:0;text-align:center;color:var(--soft);display:block;padding:6px 0}
+.cal button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--wine)}.cal .today{font-weight:700;color:var(--red)}
+.cal i{display:flex;flex-wrap:wrap;gap:2px}.cal i u{height:7px;flex:1 0 100%;border-radius:2px;border:1px solid}
+.fix{background:var(--ok);border-color:var(--ok)!important}.wait{background:#fff;border-color:var(--red)!important}.own{background:var(--gold);border-color:var(--gold)!important}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--soft)}.legend i{display:inline-block;width:16px;height:9px;border-radius:2px;border:1px solid;margin-right:6px}
+/* 공연과 좌석 */
+.shows{display:grid;gap:8px}.shows button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;text-align:left;padding:12px 16px;border:1px solid var(--line);border-radius:3px;background:var(--card);align-items:center}
+.shows b{font-size:17px}.shows span{grid-column:1;font-size:14px;color:var(--soft)}.shows .n{grid-column:2;grid-row:1/3;color:#fff}
+.shows button[aria-pressed=true]{border-color:var(--wine);box-shadow:inset 4px 0 0 var(--wine)}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--soft)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line)}.sum div{padding:10px 0;text-align:center}.sum div+div{border-left:1px solid var(--line)}.sum dt{font-size:14px;color:var(--soft)}.sum dd{font-size:24px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.map{display:grid;gap:5px;justify-content:center}.map div{display:flex;gap:4px;align-items:center}.map em{width:20px;font-style:normal;font-size:13px;color:var(--soft)}
+.seat{width:clamp(20px,5.4vw,29px);height:clamp(22px,5.4vw,29px);border:1px solid var(--line);border-radius:5px 5px 2px 2px;background:#fff;font-size:12px;padding:0;display:grid;place-items:center;color:var(--soft)}
+.seat.on{background:var(--ok);border-color:var(--ok);color:#fff}.seat.new{background:var(--red);border-color:var(--red);color:#fff}.seat.me{outline:3px solid var(--gold);outline-offset:1px}.seat.gap{margin-right:14px}
+.stagebar{text-align:center;font-size:13px;color:var(--soft);border-bottom:2px solid var(--gold);padding-bottom:4px;margin-bottom:6px}
+/* 목록 */
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tools input{flex:1 1 200px;min-height:44px;padding:6px 14px;border:1px solid #a8937a;border-radius:3px;background:#fff}
+.chip{min-height:44px;padding:4px 14px;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--soft)}.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff;font-weight:700}
+.item{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:18px 20px;display:grid;gap:12px}
+.item.new{border-color:var(--red);box-shadow:inset 5px 0 0 var(--red)}.item.off{opacity:.72}.item.hit{outline:3px solid var(--gold)}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.head h3{margin-right:auto}.head small{font-size:14px;color:var(--soft)}
+.st{padding:3px 12px;border-radius:3px;font-size:14px;font-weight:700;background:#e9dfca;color:#4b3a32;white-space:nowrap}.st.s0{background:var(--red);color:#fff}.st.s1{background:#f3d98f;color:#4a3200}.st.s2{background:var(--ok);color:#fff}
+.item dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 22px}.item dt{font-size:13px;color:var(--soft)}.item dd{font-weight:500}.item dd a{font-weight:700;color:var(--wine)}
+.item .text{white-space:pre-line;border-left:2px solid var(--gold);padding-left:14px}
+.warn{color:var(--red);font-weight:700}
+.item label{display:grid;gap:4px;font-size:14px;color:var(--soft)}.item textarea{width:100%;min-height:48px;padding:8px 12px;border:1px solid #a8937a;border-radius:3px;background:#fff;color:var(--ink);font-size:16px;resize:vertical;field-sizing:content}
+.act{display:flex;flex-wrap:wrap;gap:8px}.item details{font-size:14px;color:var(--soft)}.item details p{white-space:pre-line}
+.none{padding:36px 20px;text-align:center;border:1px dashed var(--line);color:var(--soft)}
+/* 로그인 */
+.gate{max-width:420px;margin:8vh auto;padding:0 20px;display:grid;gap:16px}.gate form{display:grid;gap:14px}.gate label{display:grid;gap:6px;font-weight:700}.gate input{min-height:52px;padding:8px 14px;border:1px solid #a8937a;border-radius:3px;background:#fff}.gate [role=status]{font-weight:700;color:var(--red)}
+.paper{display:none}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr);padding-top:20px}.cal-side{order:1}h1{font-size:23px}header .b{padding:6px 12px}.item{padding:16px}.tabs button{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.item{transition:outline-color .3s}}
+@media print{body{background:#fff}body>*:not(.paper){display:none!important}.paper{display:block}.paper table{width:100%;border-collapse:collapse;font-size:14px}.paper th,.paper td{border:1px solid #888;padding:7px 8px;text-align:left}.paper h1{color:#000;margin-bottom:8px}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><h1>예약과 대관 현황</h1><p id="g-wait">불러오는 중입니다.</p>
+  <form id="g-form" novalidate hidden><label>아이디<input id="g-id" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label><label>비밀번호<input id="g-pw" type="password" autocomplete="current-password" maxlength="60"></label><button class="b full">관리자 로그인</button></form>
+  <p role="status" id="g-msg"></p><a class="b" href="../">홈페이지로 가기</a></div>
+
+<div id="app" hidden>
+  <header><h1>예약과 대관 현황</h1><p id="who"></p><button class="b" id="again" type="button">새로 고침</button><a class="b" href="../">홈페이지</a><button class="b" id="out" type="button">로그아웃</button></header>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <p class="bar" id="bar" role="status"></p>
+  <main><section class="side" id="side"></section><section class="list"><div class="tools" id="tools"></div><div class="list" id="list"></div></section></main>
+</div>
+<div class="paper" id="paper"></div>
+
+<script>
+{
+const API = 'https://script.google.com/macros/s/AKfycbynps_dN5MWGWK72B-c5dN8jQztoyW0nYil6xdBDqJ89YaH3mdBQIGr-NiCdXY_VbrPpA/exec';
+const $ = id => document.getElementById(id), ME = 'jungbu-login', ROWS = '가나다라마바사아자차카타파하';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const read = () => { try { const m = JSON.parse(sessionStorage.getItem(ME)); return m && m.kind === 'adm' ? m : null; } catch { return null; } };
+const save = m => { try { m ? sessionStorage.setItem(ME, JSON.stringify(m)) : sessionStorage.removeItem(ME); } catch {} };
+const TABS = [['seats', '소극장 좌석 예약'], ['theater', '소극장 대관'], ['gallery', '갤러리 신청']];
+const RENT = ['접수', '상담 중', '확정', '거절', '취소'], SEAT = ['접수', '확인', '취소'];
+// 지금 상태에서 할 수 있는 일: [바꿀 상태, 단추 글, 모양]
+const NEXT = {
+  rent: { '접수': [['확정', '확정하기', 'full'], ['상담 중', '상담 중으로', ''], ['거절', '거절', 'no']], '상담 중': [['확정', '확정하기', 'full'], ['거절', '거절', 'no'], ['취소', '신청 취소', 'no']], '확정': [['상담 중', '상담 중으로 되돌리기', ''], ['취소', '대관 취소', 'no']], '거절': [['상담 중', '다시 상담하기', '']], '취소': [['상담 중', '다시 상담하기', '']] },
+  seat: { '접수': [['확인', '예약 확인', 'full'], ['취소', '예약 취소', 'no']], '확인': [['접수', '접수로 되돌리기', ''], ['취소', '예약 취소', 'no']], '취소': [['접수', '예약 되살리기', '']] }
+};
+const look = { '접수': 's0', '상담 중': 's1', '확인': 's2', '확정': 's2' };
+let me = read(), data = null, tab = TABS.some(t => t[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'seats', show = '', filter = '', day = '', word = '', month = '', seat = '', busy = false, lastOk = '', seen = null;
+
+const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+const nice = d => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(d || ''); return m ? `${+m[1] === +today().slice(0, 4) ? '' : m[1] + '년 '}${+m[2]}월 ${+m[3]}일(${'일월화수목금토'[new Date(m[0] + 'T00:00Z').getUTCDay()]})` : d || '적지 않음'; };
+const clock = t => { const m = /(\d{1,2}):(\d\d)/.exec(t || ''); return m ? `${+m[1] < 12 ? '오전' : '오후'} ${+m[1] % 12 || 12}시${+m[2] ? ' ' + +m[2] + '분' : ''}` : ''; };
+const span = r => nice(r.from) + (r.to && r.to !== r.from ? ' ~ ' + nice(r.to) : '');
+const api = async body => (await fetch(API, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(30000) })).json();
+const say = (t, bad) => { $('bar').textContent = t || ''; $('bar').className = 'bar' + (bad ? ' bad' : ''); };
+const gate = (msg, form = true) => { $('app').hidden = true; $('gate').hidden = false; $('g-wait').hidden = true; $('g-form').hidden = !form; $('g-msg').textContent = msg || ''; if (form) $('g-id').focus(); };
+const dirty = () => [...document.querySelectorAll('.item textarea')].some(t => t.value !== t.defaultValue);
+const of = t => t === 'seats' ? data.seats : data.rents.filter(r => (r.place === '갤러리') === (t === 'gallery'));
+const fresh = t => of(t).filter(r => r.state === '접수').length;
+
+/* ---------- 그리기 ---------- */
+const drawTabs = () => {
+  $('tabs').innerHTML = TABS.map(([k, t]) => `<button type="button" role="tab" data-t="${k}" aria-selected="${k === tab}">${t}${fresh(k) ? `<span class="n" aria-label="새 신청 ${fresh(k)}건">${fresh(k)}</span>` : ''}</button>`).join('');
+  const all = TABS.reduce((n, [k]) => n + fresh(k), 0);
+  document.title = (all ? `(${all}) ` : '') + '예약과 대관 현황 | 구미중부교회';
+  $('who').textContent = `관리자 ${me.name}, ${lastOk} 기준`;
+};
+// 시트에서 공연을 내려도 예약은 사라지지 않게, 예약에 적힌 공연도 함께 모음
+const plays = () => {
+  const m = new Map(data.shows.map(s => [s.id, { ...s, when: s.date + ' ' + s.time }]));
+  data.seats.forEach(b => { const k = b.showId || b.show + b.when; if (!m.has(k)) m.set(k, { id: k, title: b.show || '공연 이름 없음', date: (b.when || '').slice(0, 10), when: b.when }); });
+  return [...m.values()];
+};
+const seatsOf = id => data.seats.filter(b => (b.showId || b.show + b.when) === id);
+const matches = (r, ...f) => !word || f.join(' ').replace(/[\s-]/g, '').toLowerCase().includes(word.replace(/[\s-]/g, '').toLowerCase());
+const tools = (states, list, more = '') => `<input id="word" type="search" aria-label="찾기" placeholder="이름, 연락처, 번호로 찾기" value="${esc(word)}">` + [['', '전체'], ...states.map(s => [s, s === '접수' ? '새 신청' : s])].map(([v, t]) => `<button type="button" class="chip" data-f="${v}" aria-pressed="${filter === v}">${t} ${v ? list.filter(r => r.state === v).length : list.length}</button>`).join('') + more;
+const foot = (type, r) => `<label>관리 메모<textarea rows="1" maxlength="1000" placeholder="통화 내용, 준비할 것">${esc(r.memo)}</textarea></label><div class="act">${(NEXT[type][r.state] || [['접수', '접수로 바꾸기', '']]).map(([s, t, c]) => `<button type="button" class="b ${c}" data-s="${s}">${t}</button>`).join('')}<button type="button" class="b" data-s="${esc(r.state)}" data-memo="1">메모 저장</button></div>${r.log ? `<details><summary>처리 기록</summary><p>${esc(r.log)}</p></details>` : ''}`;
+const call = p => p ? `<a href="tel:${esc(p.replace(/[^\d+]/g, ''))}">${esc(p)}</a>` : '적지 않음';
+const item = (type, r, title, facts, extra = '') => `<article class="item${r.state === '접수' ? ' new' : /거절|취소/.test(r.state) ? ' off' : ''}" data-type="${type}" data-id="${esc(r.id)}" data-was="${esc(r.state)}"><div class="head"><h3>${esc(title)}</h3><small>${esc(r.id)}</small><span class="st ${look[r.state] || ''}">${r.state === '접수' ? '새 신청' : esc(r.state)}</span></div>${extra}<dl>${facts.filter(f => f[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${r.text ? `<p class="text">${esc(r.text)}</p>` : ''}${foot(type, r)}</article>`;
+
+const drawSeats = () => {
+  const all = plays(), up = all.filter(s => s.date >= today()).sort((a, b) => a.when < b.when ? -1 : 1), past = all.filter(s => !(s.date >= today())).sort((a, b) => a.when < b.when ? 1 : -1);
+  if (!all.some(s => s.id === show)) show = ((up.find(s => seatsOf(s.id).some(b => b.state === '접수')) || up[0] || past[0]) || {}).id || '';
+  const s = all.find(x => x.id === show);
+  const btn = x => { const n = seatsOf(x.id).filter(b => b.state === '접수').length; return `<button type="button" data-show="${esc(x.id)}" aria-pressed="${x.id === show}"><b>${esc(x.title)}</b><span>${nice(x.date)} ${clock((x.when || '').slice(10))}</span>${n ? `<span class="n" aria-label="새 예약 ${n}건">${n}</span>` : ''}</button>`; };
+  if (!s) { $('side').innerHTML = '<h2>공연</h2><p>구글 시트 공연 탭에 공연을 올리면 여기에 나옵니다.</p>'; $('tools').innerHTML = ''; $('list').innerHTML = '<p class="none">아직 들어온 좌석 예약이 없습니다.</p>'; return; }
+  const list = seatsOf(show), live = list.filter(b => b.state !== '취소'), at = {};
+  live.forEach(b => b.seats.forEach(x => at[x] = b));
+  const total = data.rows * data.cols, used = live.reduce((n, b) => n + b.seats.length, 0);
+  $('side').innerHTML = `<h2>공연</h2><div class="shows">${up.map(btn).join('') || '<p>앞으로 있을 공연이 없습니다.</p>'}</div>${past.length ? `<details${past.some(x => x.id === show) ? ' open' : ''}><summary>지난 공연 ${past.length}개</summary><div class="shows">${past.map(btn).join('')}</div></details>` : ''}
+    <dl class="sum"><div><dt>예약</dt><dd>${live.length}건</dd></div><div><dt>예약 좌석</dt><dd>${used}석</dd></div><div><dt>남은 좌석</dt><dd>${Math.max(0, total - used)}석</dd></div></dl>
+    <div><p class="stagebar">무대</p><div class="map">${Array.from({ length: data.rows }, (_, r) => `<div><em>${ROWS[r]}</em>${Array.from({ length: data.cols }, (_, c) => { const n = `${ROWS[r]}열 ${c + 1}번`, b = at[n]; return `<button type="button" class="seat${b ? b.state === '접수' ? ' new' : ' on' : ''}${c + 1 === data.aisle ? ' gap' : ''}" ${b ? `data-seat="${esc(b.id)}" aria-label="${n} ${esc(b.name)}"` : `disabled aria-label="${n} 빈자리"`}>${c + 1}</button>`; }).join('')}</div>`).join('')}</div></div>
+    <p class="legend"><span><i class="wait" style="background:var(--red)"></i>새 예약</span><span><i class="fix"></i>확인한 예약</span><span><i></i>빈자리</span></p>`;
+  $('tools').innerHTML = tools(SEAT, list, `<button type="button" class="b" id="print">명단 인쇄</button>`);
+  const out = list.filter(b => (!filter || b.state === filter) && matches(b, b.name, b.phone, b.id, b.seats.join(''))).sort((a, b) => (a.state !== '접수') - (b.state !== '접수') || (a.at < b.at ? 1 : -1));
+  $('list').innerHTML = out.map(b => item('seat', b, b.name || '이름 없음', [['좌석', `${esc(b.seats.join(', '))} (${b.seats.length}석)`], ['연락처', call(b.phone)], ['접수', esc(b.at.slice(0, 16)) || '직접 적음']])).join('') || `<p class="none">${list.length ? '찾는 예약이 없습니다.' : '이 공연에는 아직 예약이 없습니다.'}</p>`;
+};
+
+const meet = (a, b, c, d) => a && c && a <= (d || c) && (b || a) >= c;
+const own = () => tab === 'gallery' ? data.exhibits.map(e => ({ title: '전시 ' + e.title, from: e.from, to: e.to || e.from })) : data.shows.map(s => ({ title: '공연 ' + s.title, from: s.date, to: s.date }));
+const drawRent = () => {
+  const list = of(tab), mine = own();
+  if (!month) { const n = list.filter(r => r.state === '접수' && r.from >= today()).sort((a, b) => a.from < b.from ? -1 : 1)[0]; month = (n ? n.from : today()).slice(0, 7); }
+  const [y, m] = month.split('-').map(Number), lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const on = d => [...list.filter(r => /접수|상담 중|확정/.test(r.state) && meet(r.from, r.to, d)).map(r => [r.state === '확정' ? 'fix' : 'wait', r.title]), ...mine.filter(e => meet(e.from, e.to, d)).map(e => ['own', e.title])];
+  $('side').innerHTML = `<div class="mon"><button type="button" data-m="-1">이전 달</button><h2>${y}년 ${m}월</h2><button type="button" data-m="1">다음 달</button></div>
+    <div class="cal">${[...'일월화수목금토'].map(w => `<span class="w">${w}</span>`).join('')}${'<span></span>'.repeat(lead)}${Array.from({ length: days }, (_, i) => { const d = `${month}-${String(i + 1).padStart(2, '0')}`, a = on(d); return `<button type="button" data-d="${d}" aria-pressed="${day === d}" aria-label="${m}월 ${i + 1}일${a.length ? ', ' + esc(a.map(x => x[1]).join(', ')) : ', 일정 없음'}"><span class="${d === today() ? 'today' : ''}">${i + 1}</span><i>${a.slice(0, 3).map(x => `<u class="${x[0]}"></u>`).join('')}</i></button>`; }).join('')}</div>
+    <p class="legend"><span><i class="wait"></i>새 신청, 상담 중</span><span><i class="fix"></i>확정</span><span><i class="own"></i>${tab === 'gallery' ? '전시 탭에 올린 전시' : '공연 탭에 올린 공연'}</span></p>
+    ${day ? `<div><h2>${nice(day)}</h2><ul>${on(day).map(x => `<li>${esc(x[1])}</li>`).join('') || '<li>일정이 없습니다.</li>'}</ul><button type="button" class="b" id="allday" style="margin-top:10px">모든 날짜 보기</button></div>` : ''}`;
+  $('tools').innerHTML = tools(RENT, list);
+  const rank = { '접수': 0, '상담 중': 1, '확정': 2 };
+  const out = list.filter(r => (!filter || r.state === filter) && (!day || meet(r.from, r.to, day)) && matches(r, r.name, r.phone, r.id, r.title, r.group)).sort((a, b) => (rank[a.state] ?? 3) - (rank[b.state] ?? 3) || (a.state === '확정' ? (a.from < b.from ? -1 : 1) : (a.at < b.at ? -1 : 1)));
+  $('list').innerHTML = out.map(r => {
+    const hit = /접수|상담 중|확정/.test(r.state) ? [...list.filter(x => x.id !== r.id && /접수|상담 중|확정/.test(x.state) && meet(r.from, r.to, x.from, x.to)).map(x => `${x.title} (${x.state === '접수' ? '새 신청' : x.state})`), ...mine.filter(e => meet(r.from, r.to, e.from, e.to)).map(e => e.title)] : [];
+    return item('rent', r, r.title || '이름 없는 신청', [['날짜', esc(span(r))], ['시간', esc(r.time)], ['쓰임', esc(r.kind)], [tab === 'gallery' ? '작품 수' : '인원', esc(r.size)], ['신청한 분', esc(r.name) || '적지 않음'], ['연락처', call(r.phone)], ['단체', esc(r.group)], ['접수', esc(r.at.slice(0, 16)) || '직접 적음']], hit.length ? `<p class="warn">날짜가 겹칩니다: ${esc(hit.join(', '))}</p>` : '');
+  }).join('') || `<p class="none">${list.length ? '찾는 신청이 없습니다.' : '아직 들어온 신청이 없습니다.'}</p>`;
+};
+const draw = () => { drawTabs(); $('side').className = 'side' + (tab === 'seats' ? '' : ' cal-side'); tab === 'seats' ? drawSeats() : drawRent(); };
+
+/* ---------- 불러오기와 바꾸기 ---------- */
+const take = d => {
+  const ids = new Set([...d.seats, ...d.rents].filter(r => r.state === '접수').map(r => r.id)), add = seen ? [...ids].filter(i => !seen.has(i)).length : 0;
+  seen = new Set([...(seen || []), ...ids]); data = d; lastOk = d.at.slice(11, 16); $('gate').hidden = true; $('app').hidden = false; draw(); return add;
+};
+const expired = () => { me = null; save(null); data = null; seen = null; gate('로그인 시간이 지났습니다. 다시 로그인해 주세요.'); };
+const load = async quiet => {
+  if (busy || !me) return; busy = true; $('again').disabled = true;
+  try {
+    const d = await api({ action: 'adminList', token: me.token });
+    if (d.expired) return expired();
+    if (!d.ok || !d.seats) throw 0;
+    if (quiet && dirty()) { say('메모를 쓰는 동안에는 목록을 새로 그리지 않습니다. 메모를 저장하면 새로 불러옵니다.'); return; }
+    const add = take(d); say(add ? `새 신청이 ${add}건 들어왔습니다.` : quiet ? '' : '');
+  } catch { data ? say(`현황을 새로 불러오지 못했습니다. 지금 보이는 것은 ${lastOk}의 내용입니다. 새로 고침을 눌러 주세요.`, true) : gate('현황을 불러오지 못했습니다. 잠시 뒤에 다시 열어 주세요.', false); }
+  finally { busy = false; $('again').disabled = false; }
+};
+const change = async (el, state, memoOnly, force) => {
+  if (busy) return; busy = true;
+  el.querySelectorAll('button').forEach(b => b.disabled = true); say('저장하는 중입니다.');
+  const { type, id, was } = el.dataset; let next = null;
+  try {
+    const d = await api({ action: 'adminSet', token: me.token, type, id, was, state, memo: el.querySelector('textarea').value, force: !!force });
+    if (d.expired) return expired();
+    if (d.ok) { take(d); say(memoOnly ? '메모를 저장했습니다.' : `${id}: ${state === '접수' ? '접수' : state} 상태로 저장했습니다.`); }
+    else if (d.conflict) next = d.conflict;
+    else { say(d.error || '저장하지 못했습니다.', true); if (d.stale) next = 'load'; }
+  } catch { say('저장됐는지 확인하지 못했습니다. 새로 고침을 눌러 상태를 확인해 주세요.', true); }
+  finally { busy = false; el.querySelectorAll('button').forEach(b => b.disabled = false); }
+  if (next === 'load') { const t = $('bar').textContent; const d = await api({ action: 'adminList', token: me.token }).catch(() => null); if (d && d.ok) { take(d); say(t, true); } }
+  else if (next) { if (confirm(`같은 날짜에 이미 일정이 있습니다.\n\n${next.join('\n')}\n\n그래도 확정할까요?`)) return change(el, state, memoOnly, true); say('확정하지 않았습니다. 날짜가 겹칩니다.', true); }
+};
+
+$('tabs').onclick = e => { const b = e.target.closest('[data-t]'); if (!b || (dirty() && !confirm('저장하지 않은 메모가 있습니다. 그래도 옮길까요?'))) return; tab = b.dataset.t; filter = day = word = month = ''; history.replaceState(null, '', '#' + tab); say(''); draw(); $('tabs').querySelector('[aria-selected=true]').focus(); };
+$('tabs').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const a = [...$('tabs').children], i = a.indexOf(document.activeElement); a[(i + d + a.length) % a.length].click(); } };
+const safe = f => { if (dirty() && !confirm('저장하지 않은 메모가 있습니다. 그래도 넘어갈까요?')) return; f(); draw(); };
+$('side').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.show) safe(() => { show = d.show; filter = word = ''; });
+  else if (d.seat) { const go = () => { const x = $('list').querySelector(`[data-id="${CSS.escape(d.seat)}"]`); document.querySelectorAll('.hit,.me').forEach(y => y.classList.remove('hit', 'me')); document.querySelectorAll(`[data-seat="${CSS.escape(d.seat)}"]`).forEach(y => y.classList.add('me')); if (x) { x.classList.add('hit'); x.scrollIntoView({ block: 'center' }); } }; if (filter || word) safe(() => { filter = word = ''; }); go(); }
+  else if (d.m) safe(() => { const [y, m] = month.split('-').map(Number); month = new Date(Date.UTC(y, m - 1 + +d.m, 1)).toISOString().slice(0, 7); day = ''; });
+  else if (d.d) safe(() => { day = day === d.d ? '' : d.d; });
+  else if (b.id === 'allday') safe(() => { day = ''; });
+};
+$('tools').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'print') return print_();
+  safe(() => { filter = b.dataset.f; });
+};
+$('tools').oninput = e => { if (e.target.id !== 'word' || e.isComposing) return; find(e.target); };
+$('tools').addEventListener('compositionend', e => find(e.target));
+const find = i => { if (dirty()) return say('메모를 먼저 저장한 뒤 찾아 주세요.', true); word = i.value; const at = i.selectionStart; draw(); const n = $('word'); n.focus(); try { n.setSelectionRange(at, at); } catch {} };
+$('list').onclick = e => {
+  const b = e.target.closest('[data-s]'); if (!b) return; const el = b.closest('.item'), s = b.dataset.s;
+  const others = [...document.querySelectorAll('.item textarea')].some(t => t.value !== t.defaultValue && !el.contains(t));
+  if (others && !confirm('다른 칸에 저장하지 않은 메모가 있습니다. 그 메모는 사라집니다. 계속할까요?')) return;
+  if (/취소|거절/.test(s) && !b.dataset.memo && !confirm(`${el.querySelector('h3').textContent}\n\n${b.textContent}할까요?${el.dataset.type === 'seat' ? ' 잡아 둔 좌석이 풀립니다.' : ''}`.replace('취소할까요', '취소할까요'))) return;
+  change(el, s, !!b.dataset.memo);
+};
+// 공연 날 입구에서 쓰는 명단
+const print_ = () => {
+  const s = plays().find(x => x.id === show), a = seatsOf(show).filter(b => b.state !== '취소').sort((x, y) => x.name.localeCompare(y.name, 'ko'));
+  $('paper').innerHTML = `<h1>${esc(s.title)}</h1><p>${nice(s.date)} ${clock((s.when || '').slice(10))}, 예약 ${a.length}건 ${a.reduce((n, b) => n + b.seats.length, 0)}석</p><table><thead><tr><th>입장</th><th>이름</th><th>좌석</th><th>연락처</th><th>상태</th><th>메모</th></tr></thead><tbody>${a.map(b => `<tr><td></td><td>${esc(b.name)}</td><td>${esc(b.seats.join(', '))}</td><td>${esc(b.phone)}</td><td>${esc(b.state)}</td><td>${esc(b.memo)}</td></tr>`).join('')}</tbody></table>`;
+  print();
+};
+$('again').onclick = () => { if (!dirty() || confirm('저장하지 않은 메모가 사라집니다. 새로 고칠까요?')) load(); };
+$('out').onclick = () => { api({ action: 'logout', token: me.token }).catch(() => {}); me = null; data = null; seen = null; save(null); gate('로그아웃했습니다.'); };
+$('g-form').onsubmit = async e => {
+  e.preventDefault(); const name = $('g-id').value.trim(), password = $('g-pw').value.trim(), b = e.target.querySelector('button');
+  if (!name || !password) return $('g-msg').textContent = '아이디와 비밀번호를 넣어 주세요.';
+  b.disabled = true; $('g-msg').textContent = '확인하는 중입니다.';
+  try { const d = await api({ action: 'admin', name, password }); if (!d.token) { $('g-msg').textContent = d.error || '로그인하지 못했습니다.'; return; } me = { kind: 'adm', name: d.name, token: d.token }; save(me); $('g-pw').value = ''; $('g-msg').textContent = '현황을 불러오는 중입니다.'; await load(); }
+  catch { $('g-msg').textContent = '확인하지 못했습니다. 잠시 뒤에 다시 해 주세요.'; }
+  finally { b.disabled = false; }
+};
+addEventListener('beforeunload', e => { if (data && dirty()) e.preventDefault(); });
+// 1분마다, 그리고 이 창으로 돌아올 때마다 새로 확인
+setInterval(() => { if (data && !document.hidden) load(true); }, 60000);
+document.addEventListener('visibilitychange', () => { if (data && !document.hidden) load(true); });
+(async () => {
+  try {
+    const d = await (await fetch(API, { signal: AbortSignal.timeout(20000) })).json();
+    if (!d.apply) { gate('앱스크립트에 새 코드를 설치하면 현황이 열립니다.', false); $('g-msg').insertAdjacentHTML('afterend', '<a class="b full" href="../apps-script/">설치 안내 보기</a>'); return; }
+  } catch { return gate('연결하지 못했습니다. 인터넷을 확인하고 다시 열어 주세요.', false); }
+  me ? load() : gate('');
+})();
+}
+</script>
+</body>
+</html>

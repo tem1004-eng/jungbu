@@ -17,11 +17,16 @@ const TABS = {
   공연: ['공개', '제목', '종류', '날짜', '시간', '관람 연령', '소개', '포스터 주소', '번호(자동)', '입장료', '공연 길이', '만든 사람들'],
   전시: ['공개', '전시 제목', '작가', '시작일', '끝나는 날', '소개', '포스터 주소'],
   작품: ['공개', '작품 제목', '작가', '제작 연도', '재료', '크기', '사진 주소', '설명'],
-  예약: ['접수 시각', '공연', '일시', '좌석', '이름', '연락처', '상태', '공연 번호'],
+  예약: ['접수 시각', '공연', '일시', '좌석', '이름', '연락처', '상태', '공연 번호', '예약 번호(자동)', '관리 메모', '처리 기록'],
+  대관: ['접수 시각', '구분', '신청 번호(자동)', '상태', '이름', '연락처', '단체', '행사 이름', '쓰임', '시작일', '끝나는 날', '시간', '규모', '내용', '관리 메모', '처리 기록'],
   회원: ['가입 시각', '이름', '확인값(자동)']
 };
 const NEWS_KINDS = ['교회', '소극장', '갤러리'];
 const ADMINS = ['admin', '김상복'];               // 관리자 아이디. 비밀번호는 시트 '기본정보'에 적습니다
+const MAIL_KEY = '알림 받을 이메일';               // 새 예약과 대관 신청을 알릴 곳. 여러 곳이면 쉼표로 나눕니다
+const SEAT_STATES = ['접수', '확인', '취소'];
+const RENT_STATES = ['접수', '상담 중', '확정', '거절', '취소'];
+const PLACES = ['소극장', '갤러리'];
 const MAX_SEATS = 6;
 const ROW_NAMES = '가나다라마바사아자차카타파하';
 
@@ -42,6 +47,7 @@ function setup() {
     전시: [['아니오', '전시 제목', '작가 이름', '2027-02-01', '2027-02-28', '전시 소개 두세 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '']],
     작품: [['아니오', '작품 제목', '작가 이름', '2026', '캔버스에 유채', '72.7 x 60.6cm', '', '작품 설명 한두 문장']],
     예약: [],
+    대관: [],
     회원: []
   };
   Object.keys(TABS).forEach(function (name) {
@@ -68,6 +74,14 @@ function setup() {
     base.getRange(base.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([[key, '']]);
     SpreadsheetApp.flush();
   });
+  // 새 예약을 알릴 이메일. 처음에는 이 앱스크립트를 만든 계정으로 적어 둡니다.
+  if (!rows_(ss, '기본정보').some(function (r) { return r[0].trim() === MAIL_KEY; })) {
+    let mail = '';
+    try { mail = Session.getEffectiveUser().getEmail(); } catch (e) { console.error(e); }
+    base.getRange(base.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([[MAIL_KEY, mail]]);
+    SpreadsheetApp.flush();
+  }
+  Logger.log('오늘 더 보낼 수 있는 알림 메일: ' + MailApp.getRemainingDailyQuota() + '통');
   if (!props.getProperty('PIN_KEY')) props.setProperty('PIN_KEY', Utilities.getUuid() + Utilities.getUuid());
   Logger.log('유튜브에서 찾은 설교: ' + sermons_(info_(ss)).length + '개');
   Logger.log('내용을 고치는 시트: ' + ss.getUrl());
@@ -205,7 +219,7 @@ function doGet() {
     const ss = book_(), info = info_(ss), shows = shows_(ss);
     shows.forEach(function (s) { s.taken = [].concat.apply([], taken_(ss, s.id).map(seatList_)); });
     const worship = rows_(ss, '예배').filter(function (r) { return r[0].trim(); }).map(function (r) { return r.slice(0, 3); });
-    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 3); }), sermons: sermons_(info), news: news_(ss), people: people_(ss), depts: list_(ss, '부서', 0).map(function (r) { r[5] = link_(r[5]); return r; }), exhibits: exhibits_(ss), works: works_(ss), login: !!ss.getSheetByName('회원') });
+    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 3); }), sermons: sermons_(info), news: news_(ss), people: people_(ss), depts: list_(ss, '부서', 0).map(function (r) { r[5] = link_(r[5]); return r; }), exhibits: exhibits_(ss), works: works_(ss), login: !!ss.getSheetByName('회원'), apply: !!ss.getSheetByName('대관') });
   } catch (e) { console.error(e); return json_({ ok: false, error: '내용을 불러오지 못했습니다.' }); }
 }
 
@@ -217,9 +231,15 @@ function action_(p) {
   if (p.action === 'login') return member_(ss, p);
   if (p.action === 'admin') return admin_(ss, p);
   if (p.action === 'logout') { if (p.token) CacheService.getScriptCache().remove('admin-' + p.token); return { ok: true }; }
+  if (p.action === 'apply') return apply_(ss, p);
+  if (['adminCount', 'adminList', 'adminSet'].indexOf(p.action) >= 0) {
+    const who = who_(p);
+    if (!who) return { ok: false, expired: true, error: '관리자로 다시 로그인해 주세요.' };
+    return p.action === 'adminCount' ? { ok: true, count: count_(ss) } : p.action === 'adminList' ? board_(ss) : set_(ss, p, who);
+  }
   if (p.action !== 'newsAdd' && p.action !== 'newsDel') return { ok: false, error: '알 수 없는 요청입니다.' };
 
-  if (!/^[\w-]{30,80}$/.test(String(p.token)) || !CacheService.getScriptCache().get('admin-' + p.token)) return { ok: false, expired: true, error: '관리자로 다시 로그인해 주세요.' };
+  if (!who_(p)) return { ok: false, expired: true, error: '관리자로 다시 로그인해 주세요.' };
   const kind = String(p.kind), text = clean_(p.text, 80), sh = ss.getSheetByName('소식');
   if (NEWS_KINDS.indexOf(kind) < 0 || !text) return { ok: false, error: '소식 내용을 적어 주세요.' };
   const lock = LockService.getScriptLock();
@@ -257,6 +277,128 @@ function member_(ss, p) {
     SpreadsheetApp.flush();
     return { ok: true, name: name, joined: true };
   } finally { lock.releaseLock(); }
+}
+
+/* ---------- 대관 신청과 관리자 현황 ---------- */
+function who_(p) { return /^[\w-]{30,80}$/.test(String(p.token)) ? CacheService.getScriptCache().get('admin-' + p.token) || '' : ''; }
+function now_() { return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'); }
+function no_(head) { return head + '-' + Utilities.getUuid().replace(/-/g, '').slice(0, 6).toUpperCase(); }
+function phone_(v) {
+  const d = String(v || '').replace(/\D/g, '');
+  return /^0\d{8,10}$/.test(d) ? d.replace(/^(02|\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3') : '';
+}
+// 메일을 못 보내도 접수는 그대로 남습니다.
+function notify_(ss, subject, lines) {
+  try {
+    const row = rows_(ss, '기본정보').filter(function (r) { return r[0].trim() === MAIL_KEY; })[0];
+    const to = (row ? row[1] : '').split(/[,\s]+/).filter(function (m) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m); });
+    if (to.length) MailApp.sendEmail({ to: to.join(','), name: '구미중부교회 홈페이지', subject: subject, body: lines.join('\n') + '\n\n현황 보기: https://tem1004-eng.github.io/jungbu/admin/' });
+  } catch (e) { console.error(e); }
+}
+
+function apply_(ss, p) {
+  if (!ss.getSheetByName('대관')) return { ok: false, error: '온라인 신청을 준비하고 있습니다. 전화로 문의해 주세요.' };
+  const place = String(p.place), name = clean_(p.name, 30), phone = phone_(p.phone), title = clean_(p.title, 60);
+  const from = date_(p.from), to = date_(p.to) || from, today = now_().slice(0, 10);
+  if (PLACES.indexOf(place) < 0) return { ok: false, error: '대관할 곳을 골라 주세요.' };
+  if (!name) return { ok: false, error: '이름을 적어 주세요.' };
+  if (!phone) return { ok: false, error: '연락처를 확인해 주세요.' };
+  if (!title) return { ok: false, error: '행사나 전시 이름을 적어 주세요.' };
+  if (!from) return { ok: false, error: '날짜를 골라 주세요.' };
+  if (from < today) return { ok: false, error: '지난 날짜는 신청할 수 없습니다.' };
+  if (to < from) return { ok: false, error: '끝나는 날이 시작하는 날보다 빠릅니다.' };
+  if (p.agree !== true) return { ok: false, error: '이름과 연락처 전달에 동의해 주세요.' };
+  const text = String(p.text == null ? '' : p.text).split(/\r?\n/).map(function (l) { return clean_(l, 300); }).filter(String).join('\n').slice(0, 1000);
+  let id;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    // 단추를 두 번 누르거나 다시 보내도 한 건만 남깁니다
+    const same = rows_(ss, '대관').filter(function (r) { return r[1] === place && r[5] === phone && r[7] === title && date_(r[9]) === from && date_(r[10]) === to && r[3].trim() === '접수'; })[0];
+    if (same) return { ok: true, no: same[2], again: true };
+    const cache = CacheService.getScriptCache(), n = +cache.get('applies') || 0;
+    if (n >= 40) return { ok: false, error: '지금은 신청이 많습니다. 잠시 뒤에 다시 하시거나 전화해 주세요.' };
+    cache.put('applies', String(n + 1), 600);
+    id = no_(place === '소극장' ? 'T' : 'G');
+    const sh = ss.getSheetByName('대관');
+    sh.getRange(sh.getLastRow() + 1, 1, 1, TABS['대관'].length).setNumberFormat('@').setValues([[now_(), place, id, '접수', name, phone, clean_(p.group, 40), title, clean_(p.kind, 20), from, to, clean_(p.time, 40), clean_(p.size, 40), text, '', '']]);
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  notify_(ss, '[' + place + ' 신청] ' + title + ' (' + from + ')', ['신청 번호: ' + id, '이름: ' + name, '연락처: ' + phone, '단체: ' + (clean_(p.group, 40) || '없음'), '기간: ' + from + (to !== from ? ' ~ ' + to : ''), '시간: ' + (clean_(p.time, 40) || '적지 않음'), '내용: ' + (text || '적지 않음')]);
+  return { ok: true, no: id };
+}
+
+// 시트에 손으로 적은 줄에도 번호와 상태를 채워, 현황에서 빠지지 않게 합니다.
+function fill_(ss, name, idAt, stateAt, head) {
+  const sh = ss.getSheetByName(name);
+  if (!sh) return [];
+  let rows = rows_(ss, name);
+  const lack = function (r) { return r.slice(0, 8).some(function (c) { return String(c || '').trim(); }) && (!String(r[idAt] || '').trim() || !String(r[stateAt] || '').trim()); };
+  if (rows.some(lack)) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try {
+      rows = rows_(ss, name);
+      rows.forEach(function (r, i) {
+        if (!lack(r)) return;
+        if (!String(r[idAt] || '').trim()) { r[idAt] = no_(head(r)); sh.getRange(i + 2, idAt + 1, 1, 1).setNumberFormat('@').setValues([[r[idAt]]]); }
+        if (!String(r[stateAt] || '').trim()) { r[stateAt] = '접수'; sh.getRange(i + 2, stateAt + 1, 1, 1).setNumberFormat('@').setValues([['접수']]); }
+      });
+      SpreadsheetApp.flush();
+    } finally { lock.releaseLock(); }
+  }
+  return rows.map(function (r) { const a = []; for (let i = 0; i < TABS[name].length; i++) a.push(String(r[i] == null ? '' : r[i]).trim()); return a; }).filter(function (r) { return r[idAt]; });
+}
+function seatRows_(ss) { return fill_(ss, '예약', 8, 6, function () { return 'S'; }); }
+function rentRows_(ss) { return fill_(ss, '대관', 2, 3, function (r) { return r[1] === '갤러리' ? 'G' : 'T'; }); }
+function count_(ss) {
+  const rents = rentRows_(ss).filter(function (r) { return r[3] === '접수'; });
+  return { seats: seatRows_(ss).filter(function (r) { return r[6] === '접수'; }).length, theater: rents.filter(function (r) { return r[1] !== '갤러리'; }).length, gallery: rents.filter(function (r) { return r[1] === '갤러리'; }).length };
+}
+function board_(ss) {
+  const info = info_(ss);
+  return {
+    ok: true, at: now_(), rows: info.rows, cols: info.cols, aisle: info.aisle,
+    shows: shows_(ss).map(function (s) { return { id: s.id, title: s.title, date: s.date, time: s.time }; }),
+    exhibits: exhibits_(ss).map(function (e) { return { title: e.title, from: e.from, to: e.to }; }),
+    seats: seatRows_(ss).map(function (r) { return { at: r[0], show: r[1], when: r[2], seats: seatList_(r), name: r[4], phone: r[5], state: r[6], showId: r[7], id: r[8], memo: r[9], log: r[10] }; }),
+    rents: rentRows_(ss).map(function (r) { return { at: r[0], place: r[1], id: r[2], state: r[3], name: r[4], phone: r[5], group: r[6], title: r[7], kind: r[8], from: date_(r[9]), to: date_(r[10]) || date_(r[9]), time: r[11], size: r[12], text: r[13], memo: r[14], log: r[15] }; })
+  };
+}
+
+// 상태와 메모 바꾸기. was: 관리자가 보고 있던 상태. 그 사이 다른 사람이 바꿨으면 덮어쓰지 않습니다.
+function set_(ss, p, who) {
+  const seat = p.type === 'seat', name = seat ? '예약' : '대관', states = seat ? SEAT_STATES : RENT_STATES;
+  const at = seat ? { id: 8, state: 6, memo: 9, log: 10 } : { id: 2, state: 3, memo: 14, log: 15 };
+  if (states.indexOf(p.state) < 0) return { ok: false, error: '상태를 다시 골라 주세요.' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const rows = rows_(ss, name), i = rows.findIndex(function (r) { return String(r[at.id] || '').trim() === String(p.id) && String(p.id); });
+    if (i < 0) return { ok: false, stale: true, error: '이 신청을 찾지 못했습니다. 목록을 새로 불러옵니다.' };
+    const r = rows[i], old = r[at.state].trim();
+    if (old !== p.was) return { ok: false, stale: true, error: '그 사이 상태가 "' + old + '"(으)로 바뀌었습니다. 확인하고 다시 해 주세요.' };
+    if (seat && old === '취소' && p.state !== '취소') {
+      const used = [].concat.apply([], taken_(ss, r[7]).map(seatList_)), hit = seatList_(r).filter(function (s) { return used.indexOf(s) >= 0; });
+      if (hit.length) return { ok: false, error: hit.join(', ') + ' 자리에 이미 다른 예약이 있어 되살릴 수 없습니다.' };
+    }
+    if (!seat && p.state === '확정' && old !== '확정' && p.force !== true) {
+      const from = date_(r[9]), to = date_(r[10]) || from, meet = function (a, b) { return a && a <= to && (b || a) >= from; };
+      const hit = rows.filter(function (x, k) { return k !== i && x[1] === r[1] && x[3].trim() === '확정' && meet(date_(x[9]), date_(x[10])); }).map(function (x) { return x[7] + ' (' + x[9] + ')'; })
+        .concat(r[1] === '갤러리' ? exhibits_(ss).filter(function (e) { return e.from && meet(e.from, e.to || '9999'); }).map(function (e) { return '전시 ' + e.title; }) : shows_(ss).filter(function (s) { return meet(s.date); }).map(function (s) { return '공연 ' + s.title + ' (' + s.date + ')'; }));
+      if (hit.length) return { ok: false, conflict: hit, error: '같은 날짜에 이미 일정이 있습니다.' };
+    }
+    const memo = String(p.memo == null ? r[at.memo] || '' : p.memo).split(/\r?\n/).map(function (l) { return clean_(l, 300); }).join('\n').trim().slice(0, 1000);
+    const did = [old !== p.state ? old + ' → ' + p.state : '', memo !== String(r[at.memo] || '').trim() ? '메모 고침' : ''].filter(String).join(', ');
+    if (did) {
+      const log = [now_().slice(0, 16) + ' ' + who + ': ' + did].concat(String(r[at.log] || '').split('\n').filter(String)).slice(0, 30).join('\n');
+      const sh = ss.getSheetByName(name);
+      sh.getRange(i + 2, at.state + 1, 1, 1).setNumberFormat('@').setValues([[p.state]]);
+      sh.getRange(i + 2, at.memo + 1, 1, 2).setNumberFormat('@').setValues([[memo, log]]);
+      SpreadsheetApp.flush();
+    }
+  } finally { lock.releaseLock(); }
+  return board_(ss);
 }
 
 function adminKey_(name) { return '관리자 비밀번호 (' + name + ')'; }
@@ -312,11 +454,14 @@ function doPost(e) {
     if (mine + seats.length > MAX_SEATS) return json_({ ok: false, error: '한 연락처로 ' + MAX_SEATS + '석까지 예약할 수 있습니다.' });
 
     const sh = ss.getSheetByName('예약');
-    sh.getRange(sh.getLastRow() + 1, 1, 1, 8).setNumberFormat('@').setValues([[
-      Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'), show.title, show.date + ' ' + show.time, seats.join(', '), name, phone, '접수', show.id
+    const no = no_('S');
+    sh.getRange(sh.getLastRow() + 1, 1, 1, TABS['예약'].length).setNumberFormat('@').setValues([[
+      now_(), show.title, show.date + ' ' + show.time, seats.join(', '), name, phone, '접수', show.id, no, '', ''
     ]]);
     SpreadsheetApp.flush();
-    return json_({ ok: true, taken: used.concat(seats) });
+    lock.releaseLock(); lock = null;
+    notify_(ss, '[좌석 예약] ' + show.title + ' ' + seats.length + '석', ['예약 번호: ' + no, '공연: ' + show.title + ', ' + show.date + ' ' + show.time, '좌석: ' + seats.join(', '), '이름: ' + name, '연락처: ' + phone]);
+    return json_({ ok: true, no: no, taken: used.concat(seats) });
   } catch (err) {
     console.error(err);
     return json_({ ok: false, error: '저장하지 못했습니다. 전화로 문의해 주세요.' });
