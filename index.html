@@ -142,7 +142,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .films span{display:block;font-weight:400;font-size:14px}
 .past{list-style:none;margin:12px 0 0;padding:0;border-top:2px solid}
 .past li{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:0 14px;padding:11px 0;border-bottom:1px solid #fff5}
-#church .past li{border-color:#2a141055}#church h3+.past{margin-top:12px}
+#church .past li{border-color:#2a141055}#church .past{margin:0}
 .rent{background:#fff;color:var(--ink);border-radius:14px;padding:20px 22px;display:grid;gap:8px;justify-items:start}
 .cue a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:99px;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;color:var(--ink)}
 .cue a[aria-current]{background:var(--red);color:#fff}
@@ -161,8 +161,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .next b{display:block;font:400 27px/1.25 "Black Han Sans","Malgun Gothic",sans-serif}
 
 .times{list-style:none;margin:0;padding:0;border-top:3px solid}
-.times li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px;padding:15px 0;border-bottom:1px solid #2a141055}
-.times b{font:400 25px/1.2 "Black Han Sans","Malgun Gothic",sans-serif}
+.times li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px;padding:5px 0;border-bottom:1px solid #2a141055}
+.times b{font-weight:700}
+#church{gap:18px;justify-content:flex-start}#church h3{font-size:22px}#church .lead{font-size:17px}
+.tabs{display:flex;gap:10px}
+.tabs button{min-height:44px;padding:4px 20px;border:2px solid var(--ink);border-radius:99px;background:none;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.pane{display:grid;gap:18px}
 
 /* 공연: 입장권 모양 */
 .shows{display:grid;gap:16px}
@@ -214,6 +219,9 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   .scene{min-height:60svh;padding:34px 20px 52px;justify-content:flex-start;gap:22px}
   .scene>*{max-width:none}
   .past li{grid-template-columns:1fr}
+  #church{padding-top:20px;gap:12px}#church .pane{gap:10px}#church .lead{font-size:16px;line-height:1.45;margin-top:6px!important}#church .wide{display:none}
+  .times li{padding:3px 0;font-size:16px}.films{margin-top:6px!important}
+  #church .past li{grid-template-columns:5em minmax(0,1fr)}
   .ticket{grid-template-columns:96px minmax(0,1fr)}
   .ticket .in{padding:16px}
   #way{min-height:calc(100svh - var(--sh) - var(--cue))}
@@ -405,17 +413,21 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   </section>
 
   <section class="scene" id="church">
-    <div><h2>교회</h2><p class="lead" style="margin-top:12px">성경을 삶의 기준으로 삼고 바른 말씀을 전하는 교회입니다. 소극장과 갤러리를 열어 이웃과 만납니다.</p></div>
-    <h3>예배 시간</h3>
-    <ul class="times" id="times"></ul>
-    <div><h3>최근 설교</h3><div class="films" id="films" style="margin-top:12px"></div></div>
-    <div><h3>걸어온 길</h3><ul class="past">
+    <div><h2>교회</h2><p class="lead" style="margin-top:12px">성경을 삶의 기준으로 삼고 바른 말씀을 전하는 교회입니다. <span class="wide">소극장과 갤러리를 열어 이웃과 만납니다.</span></p></div>
+    <div class="tabs" role="tablist" aria-label="교회 안내"><button type="button" role="tab" id="tab-times" aria-controls="pane-times" aria-selected="true">예배 시간</button><button type="button" role="tab" id="tab-story" aria-controls="pane-story" aria-selected="false" tabindex="-1">걸어온 길</button></div>
+    <div class="pane" id="pane-times" role="tabpanel" aria-labelledby="tab-times">
+      <ul class="times" id="times"></ul>
+      <div><h3>최근 설교</h3><div class="films" id="films" style="margin-top:12px"></div></div>
+    </div>
+    <div class="pane" id="pane-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+    <ul class="past">
       <li><span>1980년</span><b>교회 설립</b></li>
       <li><span>1999년</span><b>성전 건축, 입당예배</b></li>
       <li><span>2001년</span><b>이레교회와 합병</b></li>
       <li><span>2008년</span><b>김상복 목사 위임</b></li>
       <li><span>2025년</span><b>소극장 중부, 갤러리 중부 개관</b></li>
-    </ul></div>
+    </ul>
+    </div>
     <p>처음 오시는 분은 주일 예배 때 안내위원이 도와드립니다.</p>
     <dl class="facts"><dt>담임목사</dt><dd>김상복 목사 (2008년 위임)</dd><dt>소속</dt><dd>대한예수교장로회(합동), 1980년 설립</dd></dl>
     <div class="row"><a class="btn full tel">전화로 문의</a><a class="btn" id="yt" hidden target="_blank" rel="noopener">유튜브 채널</a></div>
@@ -615,6 +627,18 @@ $('next').innerHTML = '소극장 중부<b>공연 일정 보기</b>';
   draw();
   if (location.hash === '#seats') $('seats').scrollIntoView({ behavior: 'instant' });
 })();
+
+/* 교회: 예배 시간 / 걸어온 길 */
+const tabs = [...document.querySelectorAll('.tabs button')];
+const openTab = t => tabs.forEach(b => {
+  const on = b === t;
+  b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1;
+  $(b.getAttribute('aria-controls')).hidden = !on;
+});
+tabs.forEach((b, i) => {
+  b.onclick = () => openTab(b);
+  b.onkeydown = e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const n = tabs[1 - i]; openTab(n); n.focus(); } };
+});
 
 /* 설교: 새 창 대신 왼쪽 무대에서 재생. 닫거나 다른 메뉴로 가면 멈춤 */
 let film = null;
