@@ -12,7 +12,7 @@ const TABS = {
   예배: ['이름', '시간', '장소'],
   소식: ['구분', '내용'],
   지난무대: ['때', '내용'],
-  공연: ['공개', '제목', '종류', '날짜', '시간', '관람 연령', '소개', '포스터 주소', '번호(자동)'],
+  공연: ['공개', '제목', '종류', '날짜', '시간', '관람 연령', '소개', '포스터 주소', '번호(자동)', '입장료', '공연 길이', '만든 사람들'],
   전시: ['공개', '전시 제목', '작가', '시작일', '끝나는 날', '소개', '포스터 주소'],
   작품: ['공개', '작품 제목', '작가', '제작 연도', '재료', '크기', '사진 주소', '설명'],
   예약: ['접수 시각', '공연', '일시', '좌석', '이름', '연락처', '상태', '공연 번호'],
@@ -33,14 +33,22 @@ function setup() {
     예배: [['주일 낮 예배', '오전 11시', ''], ['주일 말씀 예배', '오후 2시', ''], ['수요 저녁 예배', '오후 7시 30분', ''], ['금요 기도회', '오후 9시', ''], ['새벽 기도회', '매일 오전 5시', '']],
     소식: [],
     지난무대: [['2026년 10월 15~16일', '연극 〈그녀들만 아는 공소시효〉'], ['2025년', '음악회 〈12월의 밤〉'], ['2025년 9월 20일', '소극장 중부, 갤러리 중부 개관']],
-    공연: [['아니오', '공연 제목', '연극', '2027-02-20', '19:00', '누구나', '공연 소개 한두 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '', '']],
+    공연: [['아니오', '공연 제목', '연극', '2027-02-20', '19:00', '누구나', '공연 소개 한두 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '', '', '무료', '90분', '극단, 연출, 출연']],
     전시: [['아니오', '전시 제목', '작가 이름', '2027-02-01', '2027-02-28', '전시 소개 두세 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '']],
     작품: [['아니오', '작품 제목', '작가 이름', '2026', '캔버스에 유채', '72.7 x 60.6cm', '', '작품 설명 한두 문장']],
     예약: [],
     회원: []
   };
   Object.keys(TABS).forEach(function (name) {
-    if (ss.getSheetByName(name)) return;              // 이미 있는 탭은 건드리지 않습니다
+    const old = ss.getSheetByName(name);
+    if (old) {                                        // 이미 있는 탭은 내용을 건드리지 않고, 새로 생긴 칸 이름만 뒤에 붙입니다
+      const had = old.getLastColumn();
+      if (had < TABS[name].length) {
+        old.getRange(1, had + 1, old.getMaxRows(), TABS[name].length - had).setNumberFormat('@');
+        old.getRange(1, had + 1, 1, TABS[name].length - had).setValues([TABS[name].slice(had)]).setFontWeight('bold');
+      }
+      return;
+    }
     const sh = ss.insertSheet(name), head = TABS[name], rows = [head].concat(seed[name]);
     sh.getRange(1, 1, sh.getMaxRows(), head.length).setNumberFormat('@');
     sh.getRange(1, 1, rows.length, head.length).setValues(rows);
@@ -166,7 +174,7 @@ function shows_(ss) {
         if (!id) { id = Utilities.getUuid().slice(0, 8); cell.setNumberFormat('@').setValue('s' + id); id = 's' + id; SpreadsheetApp.flush(); }
       } finally { lock.releaseLock(); }
     }
-    out.push({ id: id, title: r[1].trim(), kind: r[2].trim(), date: date, time: time, age: r[5].trim(), text: r[6].trim(), poster: link_(r[7]) });
+    out.push({ id: id, title: r[1].trim(), kind: r[2].trim(), date: date, time: time, age: r[5].trim(), text: r[6].trim(), poster: link_(r[7]), price: (r[9] || '').trim(), length: (r[10] || '').trim(), cast: (r[11] || '').trim() });
   });
   return out;
 }

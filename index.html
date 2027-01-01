@@ -62,8 +62,7 @@ const THEATER = {
   rows: 8, cols: 8, aisle: 4,
   seatsAreExample: true,             // 실제 배치로 바꾼 뒤 false
   // 다가오는 공연. 날짜가 지나면 자동으로 '지난 무대'로 내려갑니다.
-  // { title:'제목', kind:'연극', date:'2027-02-20', time:'19:00', age:'누구나', text:'소개', art:'chair', poster:'' }
-  // art: chair | sun | star (포스터 그림),  poster: 실제 포스터 이미지 파일 이름
+  // { title:'제목', kind:'연극', date:'2027-02-20', time:'19:00', age:'누구나', text:'소개', poster:'', price:'', length:'', cast:'' }
   shows: [],
   // 지난 무대: [때, 내용]
   history: [
@@ -97,10 +96,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scene>*{max-width:640px;width:100%}
 #open{background:var(--red);color:#fff}
 #church{background:var(--sun)}
-#theater{background:var(--night);color:#fff}
+#theater{background:#12181c;color:#fff;gap:30px;justify-content:flex-start}
+#theater h3{font-size:23px;padding-bottom:10px;border-bottom:1px solid #fff9}
+#theater .lead{font-size:17px;max-width:36em}
+#theater .btn{border-radius:0;border-width:1px}
+#theater .guide{grid-template-columns:7em minmax(0,1fr)}#theater .guide dt,#theater .guide dd{border-color:#fff3}
+#theater .past{margin:0;border:0}#theater .past li{border-color:#fff3}
 #seats{background:var(--rose)}
 #gallery{background:#f4f1ec;gap:30px;justify-content:flex-start}
-#gallery h2,#gallery h3,.show b,.wall b{font-family:"Nanum Myeongjo",AppleMyungjo,Batang,serif;font-weight:800;letter-spacing:-.02em}
+#gallery h2,#gallery h3,.show b,.wall:not(.dark) b{font-family:"Nanum Myeongjo",AppleMyungjo,Batang,serif;font-weight:800;letter-spacing:-.02em}
 #gallery h2{font-size:clamp(34px,3.6vw,54px)}
 #gallery h3{font-size:22px;padding-bottom:10px;border-bottom:1px solid var(--ink)}
 #gallery .lead{font-size:17px;max-width:36em}
@@ -122,6 +126,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .guide dt,.guide dd{margin:0;padding:10px 0;border-bottom:1px solid #2a141026}.guide dt{font-weight:700}
 #gallery .past{margin-top:0}
 .wall{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:20px;padding:13% 5% 92px;background:linear-gradient(#cfc9c0,#f1ede6 40%,#f8f5f0);color:var(--ink)}
+.wall.dark{background:radial-gradient(circle at 50% 38%,#34424a,#0b0e11 75%)}
 .frame{flex:1;min-height:0;display:grid;place-items:center}
 .frame img{display:block;max-width:100%;max-height:100%;min-height:0;object-fit:contain;border:1px solid #201815;background:#fff;box-shadow:0 2px 3px #0003,0 22px 40px #3a2c2259}
 .card{display:flex;justify-content:space-between;align-items:end;gap:16px;background:#fff;padding:14px 18px;box-shadow:0 2px 8px #3a2c2226}
@@ -177,7 +182,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .past{list-style:none;margin:12px 0 0;padding:0;border-top:2px solid}
 .past li{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:0 14px;padding:11px 0;border-bottom:1px solid #fff5}
 #church .past li{border-color:#2a141055}#church .past{margin:0}
-.rent{background:#fff;color:var(--ink);border-radius:14px;padding:20px 22px;display:grid;gap:8px;justify-items:start}
 .cue a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:99px;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;color:var(--ink)}
 .cue button{min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--sun);color:var(--ink);font:inherit;font-weight:700;font-size:15px;white-space:nowrap;cursor:pointer}
 #login{width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:18px;padding:22px;background:#fff;color:var(--ink)}
@@ -236,15 +240,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 공연: 입장권 모양 */
 .shows{display:grid;gap:16px}
-.ticket{display:grid;grid-template-columns:132px minmax(0,1fr);background:#fff;color:var(--ink);border-radius:14px;overflow:hidden}
-.ticket .art{position:relative;min-height:196px;border-right:3px dashed var(--night)}
-.ticket .art>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.ticket .in{padding:18px 20px;display:grid;gap:5px;align-content:center;justify-items:start}
-.ticket time{font-weight:700;color:var(--red)}
-.ticket p{font-size:16px;line-height:1.5}
-.ticket .btn{min-height:44px;padding:4px 18px;font-size:15px;margin-top:6px}
-.ex{font-size:13px;font-weight:700;border:1.5px solid;border-radius:5px;padding:0 6px;margin-left:8px;color:var(--ink);white-space:nowrap}
-.empty{border:2px dashed #fff9;border-radius:14px;padding:30px 24px}
+.prod{display:grid;gap:10px;border-top:1px solid;padding-top:20px;align-content:start}
+.prod.pic{grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:start}
+.prod .in{display:grid;gap:10px;justify-items:start}
+.prod .poster{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.prod .poster img{display:block;width:100%;height:auto;box-shadow:0 14px 30px #0008}
+.prod em{font-style:normal;font-weight:700;color:var(--sun)}
+.prod h4{margin:0;font:400 clamp(30px,3.2vw,46px)/1.15 "Black Han Sans","Malgun Gothic",sans-serif;text-wrap:balance}
+.prod p{margin:0}
+.bill{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 18px;margin:0;font-size:16px}.bill dt{font-weight:700}.bill dd{margin:0}
+.dates{display:grid;gap:8px;width:100%;margin-top:4px}
+.dates .btn{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:8px 18px}
+.dates span{font-weight:400}
 
 /* 객석 */
 label{font-weight:700;display:grid;gap:6px}
@@ -309,8 +316,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   #church{padding-top:20px;gap:12px}#church .pane{gap:10px}#church .lead{font-size:16px;line-height:1.45;margin-top:6px!important}#church .wide{display:none}
   .times li{padding:3px 0;font-size:16px}.films{margin-top:6px!important}
   #church .past li{grid-template-columns:5em minmax(0,1fr)}
-  .ticket{grid-template-columns:96px minmax(0,1fr)}
-  .ticket .in{padding:16px}
+  .prod.pic{grid-template-columns:minmax(0,1fr)}.prod .poster{max-width:220px}
   #way{min-height:calc(100svh - var(--sh) - var(--cue))}
 }
 @media(min-width:560px) and (max-width:820px){.heads{height:26%}}
@@ -379,50 +385,53 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
       <path fill="#b3122d" d="M498 560h5v40l-3-5-2 5z"/>
     </svg>
 
-    <!-- 공연: 줄에 매단 달과 구름, 나무판 집, 배우 둘 -->
+    <!-- 공연: 검은 무대, 달빛 배경막 앞의 배우 둘 -->
     <svg class="set s-play" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice">
       <defs>
-        <linearGradient id="p1" x2="0" y2="1"><stop stop-color="#0a2f45"/><stop offset="1" stop-color="#2d8a8c"/></linearGradient>
-        <linearGradient id="p2" x2="0" y2="1"><stop stop-color="#b5623c"/><stop offset="1" stop-color="#6e2f23"/></linearGradient>
+        <linearGradient id="p1" x2="0" y2="1"><stop stop-color="#0a1620"/><stop offset=".5" stop-color="#1c4657"/><stop offset=".82" stop-color="#c77b4a"/><stop offset="1" stop-color="#f0bd78"/></linearGradient>
+        <linearGradient id="p2" x2="0" y2="1"><stop stop-color="#2b211e"/><stop offset="1" stop-color="#0d0b0b"/></linearGradient>
+        <linearGradient id="p3" x2="0" y2="1"><stop stop-color="#ffe9b8" stop-opacity=".42"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/></linearGradient>
+        <radialGradient id="p4"><stop stop-color="#ffdf9e" stop-opacity=".75"/><stop offset=".6" stop-color="#e8a762" stop-opacity=".3"/><stop offset="1" stop-color="#e8a762" stop-opacity="0"/></radialGradient>
+        <radialGradient id="p5"><stop offset=".6" stop-color="#fff1cf" stop-opacity=".35"/><stop offset="1" stop-color="#fff1cf" stop-opacity="0"/></radialGradient>
       </defs>
-      <path fill="url(#p1)" d="M-200 0h1400v660H-200z"/>
-      <path fill="url(#p2)" d="M-200 650h1400v250H-200z"/>
-      <path stroke="#59251c" stroke-width="3" opacity=".5" d="M-200 704h1400M-200 776h1400"/>
+      <path fill="#0b0e11" d="M-200 0h1400v900H-200z"/>
       <g class="far">
-        <g fill="#fff"><circle cx="300" cy="250" r="5"/><circle cx="380" cy="180" r="4"/><circle cx="450" cy="300" r="4"/><circle cx="720" cy="330" r="5"/><circle cx="560" cy="200" r="4"/><circle cx="230" cy="360" r="4"/><circle cx="790" cy="210" r="4"/></g>
-        <path fill="#1d6a74" d="M-200 560q200-130 380-50 160-120 340-20 180-100 330 10 180-60 350 40v110H-200z"/>
+        <path fill="url(#p1)" d="M120 90h760v570H120z"/>
+        <circle cx="610" cy="360" r="190" fill="url(#p5)"/><circle cx="610" cy="360" r="118" fill="#fbecc9"/><path fill="#ecd3a0" opacity=".55" d="M560 300q34-22 62 6t-8 44-58-6 4-44zM650 400q26-10 36 10t-16 28-32-8 12-30z"/>
+        <path fill="#122a35" d="M120 596q120-58 230-26t210-20 180 14 140-22v118H120z"/>
       </g>
+      <path fill="url(#p2)" d="M-200 654h1400v246H-200z"/><path stroke="#000" stroke-width="2" opacity=".5" d="M-200 690h1400M-200 738h1400M-200 800h1400M-200 866h1400"/>
       <g class="mid">
-        <path stroke="#dbe9e6" stroke-width="2" d="M610 0v190M660 0v190M330 0v300M420 0v300"/>
-        <circle cx="635" cy="250" r="72" fill="#ffd75e"/><path fill="#f0b53c" d="M680 194a72 72 0 1 1-90 112 84 84 0 0 0 90-112z"/>
-        <path fill="#e8f4f1" d="M300 350q-4-40 38-42 16-36 56-22 38-8 44 28 32 4 26 36z"/><path fill="#a9cfcd" d="M300 350q-2-14 4-22 80 14 158-4 6 12 2 26z"/>
-        <!-- 집 -->
-        <path fill="#2a1410" opacity=".35" d="M250 690h270l70 34H300z"/>
-        <path fill="#ff8a6b" d="M262 470h200v226H262z"/><path fill="#d9603f" d="M400 470h62v226h-62z"/>
-        <path fill="#7d0a1e" d="M236 480 362 372l126 108z"/><path fill="#b3122d" d="M236 480 362 372v108z"/>
-        <path fill="#ffe08a" d="M290 510h60v60h-60z"/><path stroke="#7d0a1e" stroke-width="6" d="M320 510v60M290 540h60"/>
-        <path fill="#5a1c16" d="M378 560h58v136h-58z"/><circle cx="390" cy="630" r="5" fill="#ffd75e"/>
-        <!-- 나무 -->
-        <path fill="#2a1410" opacity=".35" d="M700 690h90l60 28H730z"/>
-        <path fill="#6e3a22" d="M728 560h24v136h-24z"/><circle cx="740" cy="510" r="74" fill="#3f9a6d"/><path fill="#2c7453" d="M790 456a74 74 0 1 1-104 104 90 90 0 0 0 104-104z"/>
+        <!-- 문틀과 창 -->
+        <path fill="#0c1013" d="M232 344h146v330h-18V362H250v312h-18z"/><path fill="#1a2227" d="M250 362h6v312h-6z"/>
+        <path stroke="#0c1013" stroke-width="2" d="M716 90v170M796 90v170"/><path fill="#0c1013" d="M696 260h120v150H696zM708 272v57h42v-57zM762 272v57h42v-57zM708 341v57h42v-57zM762 341v57h42v-57z" fill-rule="evenodd"/>
       </g>
+      <ellipse cx="500" cy="782" rx="300" ry="66" fill="url(#p4)"/>
       <g class="near">
-        <ellipse cx="560" cy="800" rx="190" ry="38" fill="#ffd98a" opacity=".5"/>
-        <path fill="#2a1410" opacity=".4" d="M490 800h90l70 22h-90zM610 800h80l66 22h-84z"/>
-        <!-- 배우 1 -->
-        <path fill="#2a1410" d="M500 728h18v76h-26v-8zM536 728h18l6 68v8h-22z"/>
-        <path fill="#ffd75e" d="M494 622q34-22 64 0l14 116h-92z"/><path fill="#e2a935" d="M530 614q16 0 28 8l14 116h-36z"/>
-        <path stroke="#ffd75e" stroke-width="18" stroke-linecap="round" fill="none" d="M552 636l52-38"/><path stroke="#e2a935" stroke-width="18" stroke-linecap="round" fill="none" d="M500 638l-24 56"/>
-        <circle cx="612" cy="592" r="10" fill="#f2bd96"/><circle cx="474" cy="700" r="10" fill="#f2bd96"/>
-        <circle cx="526" cy="578" r="32" fill="#f2bd96"/><path fill="#3b1c14" d="M492 582q-6-46 38-46 34 2 30 36-32 2-44-14-6 18-24 24z"/>
-        <!-- 배우 2 -->
-        <path fill="#2a1410" d="M628 752h14v52h-22v-7zM656 752h14l6 45v7h-20z"/>
-        <path fill="#fff" d="M622 666q26-18 52 0l22 96h-94z"/><path fill="#c6dedb" d="M652 658q12 0 22 8l22 96h-38z"/>
-        <path stroke="#fff" stroke-width="15" stroke-linecap="round" d="M628 678l-26 34M668 678l44-34"/>
-        <circle cx="598" cy="716" r="9" fill="#e5a883"/><circle cx="717" cy="640" r="9" fill="#e5a883"/>
-        <circle cx="648" cy="628" r="29" fill="#e5a883"/><path fill="#6b2415" d="M618 640q-12-50 30-52 44 2 30 54 12 4 10 20-20 2-20-30-22-2-34-18-2 18-16 26z"/>
+        <path fill="#000" opacity=".45" d="M370 782h120l50 40H410zM578 784h70l74 40h-84z"/>
+        <!-- 의자에 앉은 배우 -->
+        <g fill="#0a0c0e">
+          <path d="M352 590h9l6 92h98v9h-4l5 93h-9l-7-93h-78l-9 93h-9l6-93z"/>
+          <ellipse cx="414" cy="562" rx="19" ry="23"/><path d="M394 562q-4-28 20-29 24 1 21 24-14-10-25-8-4 12-16 13z"/><path d="M404 578h19v20h-19z"/>
+          <path d="M392 598q20-12 38 0 12 10 14 42l2 46q-28 12-62 2-4-62 8-90z"/>
+          <path d="M386 668q40-10 84-2 12 4 12 18l4 84 20 8q4 8-2 8h-38l-6-82-70-4q-10-14-4-30z"/>
+          <path d="M424 606q12 4 16 20l10 34 34-6q8 4 2 12l-44 10q-8 0-10-8l-16-44z"/>
+        </g>
+        <path fill="none" stroke="#ffd797" stroke-width="2.5" stroke-linecap="round" opacity=".85" d="M432 554q2 16-6 26M431 600q12 12 14 30M484 684l4 82M468 666q12 4 14 16"/>
+        <!-- 서 있는 배우 -->
+        <g fill="#0a0c0e">
+          <ellipse cx="604" cy="486" rx="18" ry="23"/><path d="M586 490q-6-32 19-32 26 2 20 36l8 14q-14 8-20-4 2-20-8-28-10 10-19 14z"/><path d="M596 502h17v20h-17z"/>
+          <path d="M588 522q17-9 34 0 13 8 12 34l-4 46q26 78 30 146-54 14-108 0 4-70 32-146l-6-46q-2-26 10-34z"/>
+          <path d="M578 742h16l-2 42h-22q-2-6 8-10zM612 742h16l8 32q10 4 8 10h-24z"/>
+          <path d="M590 524q-12 4-16 16l-20 36-38 20q-6 8 4 10l44-16 28-36z"/>
+          <path d="M622 524q14 6 16 22l8 56-8 44q-6 6-10-2l2-42-14-48z"/>
+        </g>
+        <path fill="none" stroke="#ffd797" stroke-width="2.5" stroke-linecap="round" opacity=".85" d="M587 476q-4 18 6 28M573 542l-20 34-34 19M584 606q-26 74-31 138"/>
       </g>
-      <path fill="#fff3c4" opacity=".12" d="M180-10h80l510 830H350zM800-10h-70L350 820h420z"/>
+      <!-- 조명 -->
+      <path fill="url(#p3)" d="M278 188h44l270 600H330zM478 188h44l150 600H330zM678 188h44l-50 600H400z" opacity=".75"/>
+      <path fill="#07090b" d="M100 112h800v6H100zM100 126h800v5H100z"/><path fill="none" stroke="#07090b" stroke-width="3" d="M100 128l20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14 20-14 20 14"/>
+      <g transform="translate(300 128)"><path fill="#07090b" d="M-4-8h8v22h-8z"/><path fill="#15191c" d="M-17 12h34l7 44h-48z"/><path fill="#ffe9b8" d="M-22 54h44v6h-44z"/></g><g transform="translate(400 128)"><path fill="#07090b" d="M-4-8h8v22h-8z"/><path fill="#15191c" d="M-17 12h34l7 44h-48z"/><path fill="#ffe9b8" d="M-22 54h44v6h-44z"/></g><g transform="translate(500 128)"><path fill="#07090b" d="M-4-8h8v22h-8z"/><path fill="#15191c" d="M-17 12h34l7 44h-48z"/><path fill="#ffe9b8" d="M-22 54h44v6h-44z"/></g><g transform="translate(600 128)"><path fill="#07090b" d="M-4-8h8v22h-8z"/><path fill="#15191c" d="M-17 12h34l7 44h-48z"/><path fill="#ffe9b8" d="M-22 54h44v6h-44z"/></g><g transform="translate(700 128)"><path fill="#07090b" d="M-4-8h8v22h-8z"/><path fill="#15191c" d="M-17 12h34l7 44h-48z"/><path fill="#ffe9b8" d="M-22 54h44v6h-44z"/></g>
     </svg>
 
     <!-- 갤러리: 그림 석 점과 찻상 -->
@@ -533,11 +542,16 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   </section>
 
   <section class="scene" id="theater">
-    <div><h2>소극장 중부</h2><p style="margin-top:12px">2025년 9월에 문을 연 60석 이상의 공연장입니다. 의자까지 모두 옮길 수 있어 연극과 음악회, 발표회에 맞게 바뀝니다.</p></div>
+    <h2>소극장 중부</h2>
+    <p class="lead">교회 안에 있는 60석 이상의 공연장입니다. 의자까지 모두 옮길 수 있어 연극과 음악회, 발표회에 맞춰 무대를 바꿉니다.</p>
     <div class="shows" id="shows"></div>
+    <div><h3>예매 안내</h3>
+      <dl class="guide"><dt>좌석</dt><dd id="how-seat"></dd><dt>변경과 취소</dt><dd>공연 이름과 예약하신 분 이름을 전화로 알려 주세요.</dd><dt>문의</dt><dd><a class="ttelno"></a></dd></dl></div>
     <div class="row"><a class="btn full" href="#seats">객석 들어가기</a></div>
     <div id="past" hidden><h3>지난 무대</h3><ul class="past"></ul></div>
-    <div class="rent"><h3>발표회 장소를 찾으시나요?</h3><p>어린이집과 유치원 발표회에는 무료로 빌려 드립니다. 날짜는 전화로 상의해 주세요.</p><a class="btn full ttel"></a></div>
+    <div><h3>공연장과 대관</h3>
+      <dl class="guide"><dt>위치</dt><dd>구미중부교회 2층</dd><dt>객석</dt><dd>60석 이상, 이동식 의자</dd><dt>쓰임</dt><dd>연극, 음악회, 발표회</dd><dt>개관</dt><dd>2025년 9월 20일</dd><dt>대관</dt><dd>어린이집과 유치원 발표회에는 무료로 빌려 드립니다. 날짜는 전화로 상의해 주세요.</dd></dl></div>
+    <div class="row"><a class="btn ttel" id="rent"></a></div>
   </section>
 
   <section class="scene" id="seats" hidden>
@@ -615,8 +629,8 @@ const drawInfo = () => {
   document.querySelector('.telno').textContent = CHURCH.phone;
   const tp = T.phone || CHURCH.phone;
   document.querySelectorAll('.ttel,.ttelno').forEach(a => a.href = 'tel:' + tp);
-  document.querySelector('.ttelno').textContent = tp;
-  document.querySelector('.rent .ttel').textContent = '대관 문의';
+  document.querySelectorAll('.ttelno').forEach(a => a.textContent = tp);
+  $('rent').textContent = '대관 문의';
   $('g-addr').textContent = CHURCH.address;
   drawGallery();
   $('films').innerHTML = CHURCH.sermons.filter(v => /^[\w-]{11}$/.test(v.id)).slice(0, 3).map(v => `<a data-v="${v.id}" data-t="${esc(v.title)}" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">${esc(v.title)}<span>${esc(v.date.replaceAll('-', '. '))}</span></a>`).join('');
@@ -651,25 +665,26 @@ const when = s => {
   const [y, m, d] = s.date.split('-').map(Number), [h, mi] = s.time.split(':').map(Number);
   return `${m}월 ${d}일(${'일월화수목금토'[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}) ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${mi ? ' ' + mi + '분' : ''}`;
 };
-const ART = {
-  chair: '<path fill="#b3122d" d="M0 0h130v200H0z"/><path fill="#ffd75e" d="M20 0h34l66 200H10z"/><path fill="#2a1410" d="M44 70h6v50h34V70h6v98h-6v-34H50v34h-6zM50 78h34v8H50zM50 94h34v8H50z"/>',
-  sun: '<path fill="#ff8a6b" d="M0 0h130v200H0z"/><circle cx="65" cy="112" r="40" fill="#ffd75e"/><path fill="#7d0a1e" d="M0 124q34-26 66-6 34-20 64 4v78H0z"/><path fill="#2a1410" d="M0 160q60-34 130 0v40H0z"/><path fill="#fff" d="M62 72h6v14h14v6H68v32h-6V92H48v-6h14z"/>',
-  star: '<path fill="#14556a" d="M0 0h130v200H0z"/><path stroke="#fff" stroke-width="1.5" d="M65 0v62"/><path fill="#ffd75e" d="M65 52l13 28 31 4-23 21 6 31-27-15-27 15 6-31-23-21 31-4z"/><path fill="#4f9a6a" d="M0 172q40-26 70-8 30-16 60 2v34H0z"/><g fill="#fff"><circle cx="22" cy="34" r="2.5"/><circle cx="104" cy="26" r="2.5"/><circle cx="112" cy="58" r="2"/></g>'
-};
-const art = s => s.poster ? `<img src="${esc(pic(s.poster))}" alt="${esc(s.title)} 포스터" loading="lazy">` : `<svg viewBox="0 0 130 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[s.art] || ART.chair}</svg>`;
-const ex = s => s.example ? '<span class="ex">예시</span>' : '';
-let coming = [], live = false;
+let coming = [], posters = [], live = false;
 const drawShows = () => {
 const all = T.shows.slice().sort((a, b) => start(a) - start(b)), now = Date.now();
 coming = all.filter(s => +start(s) >= now);
 const past = all.filter(s => +start(s) < now).reverse();
 
-$('shows').innerHTML = coming.map((s, i) => `<article class="ticket"><div class="art">${art(s)}</div><div class="in"><time datetime="${esc(s.date)}T${esc(s.time)}">${when(s)}</time><h3>${esc(s.title)}</h3><span class="note">${[s.kind, s.age].filter(Boolean).map(esc).join(' · ')}${ex(s)}</span><p>${esc(s.text)}</p><a class="btn" href="#seats" data-i="${i}" aria-label="${esc(s.title)} 자리 고르기">자리 고르기</a></div></article>`).join('')
-  || '<div class="empty"><h3>다음 공연을 준비하고 있습니다</h3><p>일정이 정해지면 이 자리에 올립니다.</p></div>';
+// 같은 공연의 여러 회차는 한 작품으로 묶음
+const plays = [];
+coming.forEach((s, i) => { let g = plays.find(x => x.s.title === s.title); if (!g) plays.push(g = { s, runs: [] }); g.runs.push([s, i]); });
+posters = plays.filter(g => g.s.poster).map(({ s, runs }) => ({ title: s.title, image: s.poster, artist: [s.kind, when(s) + (runs.length > 1 ? ` 외 ${runs.length - 1}회` : '')].filter(Boolean).join(', ') }));
+const left = s => { const n = Math.round((new Date(s.date) - new Date(today())) / 864e5); return n < 1 ? '오늘 공연' : n === 1 ? '내일 공연' : `${n}일 뒤 공연`; };
+$('shows').innerHTML = plays.map(({ s, runs }) => {
+  const bill = [['입장료', s.price], ['공연 길이', s.length], ['관람 연령', s.age], ['만든 사람들', s.cast]].filter(r => r[1]);
+  return `<article class="prod${s.poster ? ' pic' : ''}">${s.poster ? `<button type="button" class="poster" data-p="${posters.findIndex(p => p.title === s.title)}" aria-label="${esc(s.title)} 포스터 크게 보기"><img src="${esc(pic(s.poster))}" alt="" loading="lazy"></button>` : ''}<div class="in"><em>${[s.kind, left(s)].filter(Boolean).map(esc).join(', ')}</em><h4>${esc(s.title)}</h4>${s.text ? `<p>${esc(s.text)}</p>` : ''}${bill.length ? `<dl class="bill">${bill.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : ''}<div class="dates">${runs.map(([r, i]) => `<a class="btn" href="#seats" data-i="${i}" aria-label="${esc(s.title)}, ${when(r)} 자리 고르기">${when(r)}<span>자리 고르기</span></a>`).join('')}</div></div></article>`;
+}).join('') || '<article class="prod"><h4>다음 공연을 준비하고 있습니다</h4><p>일정이 정해지면 이 자리에 올립니다.</p></article>';
+$('how-seat').textContent = live ? '공연을 고르고 객석에서 자리를 누르면 바로 예약됩니다. 한 연락처로 6석까지 됩니다.' : '객석에서 자리를 고른 뒤 전화로 예약해 주세요.';
 const old = past.map(s => [s.date.slice(0, 4) + '년 ' + when(s), s.title]).concat(T.history);
 $('past').hidden = !old.length;
 document.querySelector('#past .past').innerHTML = old.map(([d, t]) => `<li><span>${esc(d)}</span><b>${esc(t)}</b></li>`).join('');
-$('show').innerHTML = coming.map((s, i) => `<option value="${i}">${esc(s.title)}, ${when(s)}${s.example ? ' (예시)' : ''}</option>`).join('') || '<option value="">예정된 공연이 없습니다</option>';
+$('show').innerHTML = coming.map((s, i) => `<option value="${i}">${esc(s.title)}, ${when(s)}</option>`).join('') || '<option value="">예정된 공연이 없습니다</option>';
 };
 $('shows').addEventListener('click', e => { const a = e.target.closest('[data-i]'); if (a) { $('show').value = a.dataset.i; clearSeats(); } });
 
@@ -924,18 +939,19 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && film) closeFilm(); 
 $('filmlink').addEventListener('click', stopFilm);
 
 /* 작품: 누르면 왼쪽 무대 벽에 크게 걸림 */
-let hung = -1;
-const thumbs = () => [...$('works').querySelectorAll('button')];
+let hung = -1, rack = [], rackBox = $('works');
+const thumbs = () => [...rackBox.querySelectorAll('[data-w],[data-p]')];
 const takeDown = back => { const b = thumbs()[hung]; hung = -1; $('wall').hidden = true; $('w-img').removeAttribute('src'); thumbs().forEach(x => x.removeAttribute('aria-current')); if (back && b) b.focus({ preventScroll: true }); };
-const hang = i => {
-  const all = CHURCH.works, w = all[i = (i + all.length) % all.length]; hung = i;
+const hang = (i, all = rack, from = rackBox) => {
+  rack = all; rackBox = from; $('wall').classList.toggle('dark', from !== $('works')); $('wall').setAttribute('aria-label', from === $('works') ? '작품 크게 보기' : '포스터 크게 보기');
+  const w = all[i = (i + all.length) % all.length]; hung = i;
   $('w-img').src = pic(w.image); $('w-img').alt = `${w.title}${w.artist ? ', ' + w.artist : ''}`;
   $('w-title').textContent = w.title; $('w-meta').textContent = [w.artist, w.year, w.medium, w.size].filter(Boolean).join(', '); $('w-text').textContent = w.text || '';
   $('w-no').textContent = `${i + 1} / ${all.length}`; $('w-prev').hidden = $('w-next').hidden = $('w-no').hidden = all.length < 2;
   thumbs().forEach((b, n) => n === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
   $('wall').hidden = false;
 };
-$('works').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; hang(+b.dataset.w); $('w-close').focus({ preventScroll: true }); if (getComputedStyle(stage).position === 'relative') stage.scrollIntoView(); });
+for (const from of [$('works'), $('shows')]) from.addEventListener('click', e => { const b = e.target.closest('[data-w],[data-p]'); if (!b) return; from === $('works') ? hang(+b.dataset.w, CHURCH.works, from) : hang(+b.dataset.p, posters, from); $('w-close').focus({ preventScroll: true }); if (getComputedStyle(stage).position === 'relative') stage.scrollIntoView(); });
 $('works').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
 $('w-prev').onclick = () => hang(hung - 1); $('w-next').onclick = () => hang(hung + 1); $('w-close').onclick = () => takeDown(true);
 addEventListener('keydown', e => { if (hung < 0 || box.open) return; if (e.key === 'Escape') takeDown(true); if (e.key === 'ArrowLeft') hang(hung - 1); if (e.key === 'ArrowRight') hang(hung + 1); });
@@ -971,7 +987,7 @@ const sync = () => {
   if (id === current) return;
   current = stage.dataset.scene = id;
   if (id !== 'church') stopFilm();
-  if (id !== 'gallery' && hung >= 0) takeDown();
+  if (hung >= 0 && !$(id).contains(rackBox)) takeDown();
   segs.forEach(b => b.setAttribute('aria-pressed', false));
   const tab = id === 'seats' ? 'theater' : id;
   links.forEach(a => a.hash === '#' + tab ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
