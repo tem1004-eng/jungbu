@@ -233,19 +233,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 #church .past{margin:0}
 .cue a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:99px;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;color:var(--ink)}
 .cue button{min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--sun);color:var(--ink);font:inherit;font-weight:700;font-size:15px;white-space:nowrap;cursor:pointer}
-:is(#login,#apply){width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:18px;padding:22px;background:#fff;color:var(--ink)}
-:is(#login,#apply)::backdrop{background:#2a1410b3}
-:is(#login,#apply) [hidden]{display:none}
-:is(#login,#apply) .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-:is(#login,#apply) h2{font-size:28px;margin:0}
-:is(#login,#apply) .top button{min-height:44px;padding:0 8px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-:is(#login,#apply) form,#lf-me{display:grid;gap:14px}
-:is(#login,#apply) p{margin:0;font-size:16px}
-:is(#login,#apply) label{display:grid;gap:6px;font-weight:700;color:inherit}
-:is(#login,#apply) input,:is(#login,#apply) select{width:100%;min-height:52px;padding:8px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:400}
-:is(#login,#apply) .btn{color:var(--ink);border-color:var(--ink);background:#fff}
-:is(#login,#apply) .btn.full{background:var(--red);border-color:var(--red);color:#fff}
-:is(#login,#apply) .btn:disabled{opacity:.6}
+:is(#login,#apply,#bd){width:min(420px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:18px;padding:22px;background:#fff;color:var(--ink)}
+:is(#login,#apply,#bd)::backdrop{background:#2a1410b3}
+:is(#login,#apply,#bd) [hidden]{display:none}
+:is(#login,#apply,#bd) .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+:is(#login,#apply,#bd) h2{font-size:28px;margin:0}
+:is(#login,#apply,#bd) .top button{min-height:44px;padding:0 8px;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+:is(#login,#apply,#bd) form,#lf-me{display:grid;gap:14px}
+:is(#login,#apply,#bd) p{margin:0;font-size:16px}
+:is(#login,#apply,#bd) label{display:grid;gap:6px;font-weight:700;color:inherit}
+:is(#login,#apply,#bd) input,:is(#login,#apply,#bd) select{width:100%;min-height:52px;padding:8px 14px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-weight:400}
+:is(#login,#apply,#bd) .btn{color:var(--ink);border-color:var(--ink);background:#fff}
+:is(#login,#apply,#bd) .btn.full{background:var(--red);border-color:var(--red);color:#fff}
+:is(#login,#apply,#bd) .btn:disabled{opacity:.6}
 .kind{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:99px;padding:3px}
 .kind button{min-height:44px;border:0;border-radius:99px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
 .kind button[aria-pressed=true]{background:var(--ink);color:#fff}
@@ -299,6 +299,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .roll{position:relative;height:calc(var(--h)*var(--n,2));overflow:hidden;border-top:1px solid var(--gold);-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
 .news section{position:relative}
+#news .pen{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:block;min-height:44px;padding:6px 16px;border:2px solid var(--red);border-radius:12px;background:#ffd75e;color:var(--ink);font-size:15px;font-weight:700;text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px #0004;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s}
+#news .pen[hidden]{display:none}#news section:hover .pen,#news .pen:focus-visible,#news .show .pen{opacity:1;pointer-events:auto}
+#bd{width:min(600px,calc(100vw - 32px))}#bd ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}#bd li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;align-items:center}#bd li button{min-height:48px;padding:0 10px;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}#bd li .x{color:#8d0c23}#bd li button:disabled{opacity:.3}#bd .auto{padding:8px 14px;border:2px dashed #a8937a;border-radius:10px;font-size:15px;line-height:1.45}#bd .auto small{display:block;color:#6d5a4e;font-size:14px}#bd .row{margin-top:14px}#bd .lead{margin-bottom:14px}#bd-msg:not(:empty){margin-top:14px;font-weight:700;color:#8d0c23}
 .roll ul{list-style:none;margin:0;padding:0}
 .roll.go ul{transition:transform .8s cubic-bezier(.4,0,.2,1)}
 .roll li{height:var(--h);display:flex;align-items:center;justify-content:center;text-align:center;font-size:15px;line-height:1.55;color:#4b3a32;text-wrap:balance}
@@ -585,9 +588,9 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
     <h1><img class="sign" src="img/hapdong.svg" width="566" height="810" alt="대한예수교장로회(합동)"><img src="img/title.webp" width="1100" height="305" alt="구미중부교회"></h1>
     <p class="motto">말씀이 삶이 되고,<br>삶이 아름다운 이야기가 되는 곳</p>
     <div class="news" id="news">
-      <section><a class="door" href="#church"><span class="arch"><img src="img/church.webp" width="560" height="840" alt=""></span><b>교회</b></a><h3 class="sr">교회 소식</h3><div class="roll"><ul id="news-church"></ul></div></section>
-      <section><a class="door" href="#theater"><span class="arch"><img src="img/theater.webp" width="560" height="840" alt=""></span><b>소극장</b></a><h3 class="sr">소극장 소식</h3><div class="roll"><ul id="news-theater"></ul></div></section>
-      <section><a class="door" href="#gallery"><span class="arch"><img src="img/gallery.webp" width="560" height="840" alt=""></span><b>갤러리</b></a><h3 class="sr">갤러리 소식</h3><div class="roll"><ul id="news-gallery"></ul></div></section>
+      <section><a class="door" href="#church"><span class="arch"><img src="img/church.webp" width="560" height="840" alt=""></span><b>교회</b></a><h3 class="sr">교회 소식</h3><div class="roll"><ul id="news-church"></ul></div><button type="button" class="pen" data-board="교회" hidden>추가 · 수정 · 삭제</button></section>
+      <section><a class="door" href="#theater"><span class="arch"><img src="img/theater.webp" width="560" height="840" alt=""></span><b>소극장</b></a><h3 class="sr">소극장 소식</h3><div class="roll"><ul id="news-theater"></ul></div><button type="button" class="pen" data-board="소극장" hidden>추가 · 수정 · 삭제</button></section>
+      <section><a class="door" href="#gallery"><span class="arch"><img src="img/gallery.webp" width="560" height="840" alt=""></span><b>갤러리</b></a><h3 class="sr">갤러리 소식</h3><div class="roll"><ul id="news-gallery"></ul></div><button type="button" class="pen" data-board="갤러리" hidden>추가 · 수정 · 삭제</button></section>
       <button type="button" id="hold" aria-pressed="false">소식 멈추기</button>
     </div>
   </section>
@@ -704,6 +707,18 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
     <button type="button" class="btn" id="lf-out">로그아웃</button>
   </div>
   <p id="lf-msg" role="status"></p>
+</dialog>
+
+<dialog id="bd" aria-labelledby="bd-h">
+  <div class="top"><h2 id="bd-h"></h2><button type="button" id="bd-x">닫기</button></div>
+  <form id="bd-form" novalidate>
+    <p class="lead">글을 눌러 고치고, 지우거나 더할 수 있습니다. 위에 있는 글부터 차례로 나옵니다.</p>
+    <ul id="bd-list"></ul>
+    <button type="button" class="btn" id="bd-add">알림글 추가</button>
+    <button class="btn full" id="bd-go">저장하기</button>
+    <button type="button" class="btn" id="bd-reset">처음 안내글로 되돌리기</button>
+  </form>
+  <p id="bd-msg" role="status"></p>
 </dialog>
 
 <dialog id="apply" aria-labelledby="ap-h">
@@ -886,26 +901,24 @@ $('form').onsubmit = async e => {
 /* 첫 화면 소식: 칸마다 다섯 개. 두 개씩 보이며 하나씩 위로 올라감 */
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches, SHOWN = 2;
 let rolls = [], held = false;
+// 저절로 바뀌는 글. 시트와 편집 창에서는 {최근 설교}처럼 이름으로 적힘
+const AUTO = {
+  '{최근 설교}': () => CHURCH.sermons.slice(0, 1).map(v => `최근 설교 〈${v.title}〉`),
+  '{예배 시간}': () => CHURCH.worship.filter(w => w[1]).slice(0, 3).map(w => `${w[0]} ${w[1]}`),
+  '{다음 공연}': () => coming.length ? coming.slice(0, 3).map(s => `${s.title}, ${when(s)}`) : ['다음 공연을 준비하고 있습니다'],
+  '{전시 안내}': () => [...exhibitsNow().map(e => `지금 전시 〈${e.title}〉`), ...exhibitsNext().map(e => `다음 전시 〈${e.title}〉 ${span(e)}`)]
+};
+const newsBase = k => ({
+  교회: () => ['{최근 설교}', '{예배 시간}', '처음 오시면 안내위원이 도와드립니다', '교회 주변에 주차할 수 있습니다', '문의 ' + CHURCH.phone],
+  소극장: () => ['{다음 공연}', '유치원 발표회 장소를 무료로 빌려 드립니다', '객석은 60석 이상입니다', ...T.history.map(([d, t]) => `${d.slice(0, 5)} ${t}`)],
+  갤러리: () => ['{전시 안내}', ...(CHURCH.gallery ? [CHURCH.gallery] : []), '교회 1층에 있습니다', '중견 작가들의 작품을 만나 보세요', '그림을 보며 차 한 잔 하고 가세요', '2025년 9월 20일에 문을 열었습니다', '전시 문의 ' + CHURCH.phone]
+})[k]();
+const spread = a => [...new Set(a.flatMap(t => AUTO[t] ? AUTO[t]() : [t]))];
+let OWN = null;   // 관리자가 직접 고친 칸. 연결된 앱스크립트가 예전 것이면 null
 const drawNews = () => {
-  const base = {
-    교회: [
-      ...CHURCH.sermons.slice(0, 1).map(v => `최근 설교 〈${v.title}〉`),
-      ...CHURCH.worship.filter(w => w[1]).slice(0, 3).map(w => `${w[0]} ${w[1]}`),
-      '처음 오시면 안내위원이 도와드립니다', '교회 주변에 주차할 수 있습니다', '문의 ' + CHURCH.phone
-    ],
-    소극장: [
-      ...(coming.length ? coming.map(s => `${s.title}, ${when(s)}`) : ['다음 공연을 준비하고 있습니다']),
-      '유치원 발표회 장소를 무료로 빌려 드립니다', '객석은 60석 이상입니다',
-      ...T.history.map(([d, t]) => `${d.slice(0, 5)} ${t}`)
-    ],
-    갤러리: [
-      ...exhibitsNow().map(e => `지금 전시 〈${e.title}〉`), ...exhibitsNext().map(e => `다음 전시 〈${e.title}〉 ${span(e)}`),
-      ...(CHURCH.gallery ? [CHURCH.gallery] : []),
-      '교회 1층에 있습니다', '중견 작가들의 작품을 만나 보세요', '그림을 보며 차 한 잔 하고 가세요', '2025년 9월 20일에 문을 열었습니다', '전시 문의 ' + CHURCH.phone
-    ]
-  };
   rolls = [['교회', 'church'], ['소극장', 'theater'], ['갤러리', 'gallery']].map(([k, id]) => {
-    const five = [...new Set([...(NEWS[k] || []), ...base[k]])].slice(0, 5), ul = $('news-' + id);
+    const own = (OWN || []).includes(k) && spread(NEWS[k]).length;
+    const five = own ? spread(NEWS[k]).slice(0, 12) : spread([...(NEWS[k] || []), ...newsBase(k)]).slice(0, 5), ul = $('news-' + id);
     ul.innerHTML = five.map(t => `<li>${esc(t)}</li>`).join('') + (still ? '' : five.slice(0, SHOWN).map(t => `<li aria-hidden="true">${esc(t)}</li>`).join(''));
     ul.parentNode.classList.remove('go'); ul.style.transform = '';
     return { ul, n: five.length, at: 0 };
@@ -918,7 +931,7 @@ const step = r => {
 };
 if (!still) setInterval(() => {
   if (held || document.hidden || $('news').matches(':hover') || $('news').querySelector('a:focus-visible')) return;
-  rolls.forEach((r, i) => setTimeout(() => { if (!held && rolls.includes(r)) step(r); }, i * 350));
+  rolls.forEach((r, i) => setTimeout(() => { if (!held && rolls.includes(r) && r.n > 1) step(r); }, i * 350));
 }, 3500);
 $('hold').onclick = () => { held = !held; $('hold').setAttribute('aria-pressed', held); $('hold').textContent = held ? '소식 다시 움직이기' : '소식 멈추기'; $('hold').blur(); };
 
@@ -1044,8 +1057,9 @@ const drawLogin = step => {
   $('login-open').textContent = me ? '내 정보' : '로그인'; $('login-title').textContent = me ? '내 정보' : '로그인';
   $('lf-hello').textContent = me ? (adm ? `관리자 ${me.name}님, 반갑습니다.` : `${me.name}님, 반갑습니다.`) : '';
   $('lf-news').hidden = !adm;
-  if (adm) $('ln-list').innerHTML = Object.entries(NEWS).flatMap(([k, a]) => a.map(t => `<li><span><b>${k}</b> ${esc(t)}</span><button type="button" data-k="${k}" data-t="${esc(t)}" aria-label="${esc(t)} 지우기">지우기</button></li>`)).join('');
+  if (adm) $('ln-list').innerHTML = Object.entries(NEWS).flatMap(([k, a]) => a.map(t => `<li><span><b>${k}</b> ${esc(AUTO[t] ? t.slice(1, -1) + ' (저절로 바뀜)' : t)}</span><button type="button" data-k="${k}" data-t="${esc(t)}" aria-label="${esc(t)} 지우기">지우기</button></li>`)).join('');
   drawTodo(); if (dept) drawDept();
+  document.querySelectorAll('.pen').forEach(b => b.hidden = !adm || !OWN);
   if (me && !adm && !$('who').value) $('who').value = me.name;
 };
 const setKind = k => {
@@ -1108,6 +1122,46 @@ $('lf-news').onsubmit = async e => {
 $('ln-list').onclick = e => { const b = e.target.closest('button'); if (b && confirm('이 소식을 지울까요?')) saveNews('newsDel', b.dataset.k, b.dataset.t); };
 drawLogin(); checkCount();
 
+/* 관리자: 움직이는 알림글 위의 메모를 누르면 그 칸을 바로 고침 */
+const bd = $('bd'); let bdKind = '', lines = [], first = '';
+const readLines = () => { $('bd-list').querySelectorAll('input').forEach(i => lines[i.dataset.i] = i.value); return lines; };
+const drawLines = at => {
+  $('bd-list').innerHTML = lines.map((t, i) => `<li>${AUTO[t] ? `<div class="auto">${esc(AUTO[t]().join(' / ') || '지금은 나올 글이 없습니다')}<small>${esc(t.slice(1, -1))}: 저절로 바뀌는 글입니다</small></div>` : `<input data-i="${i}" maxlength="80" autocomplete="off" aria-label="알림글 ${i + 1}" value="${esc(t)}">`}<button type="button" data-up="${i}" aria-label="알림글 ${i + 1} 위로"${i ? '' : ' disabled'}>위로</button><button type="button" class="x" data-del="${i}" aria-label="알림글 ${i + 1} 삭제">삭제</button></li>`).join('');
+  $('bd-add').disabled = lines.length >= 10;
+  if (at !== undefined) { const n = $('bd-list').querySelector(`[data-i="${at}"]`); if (n) n.focus(); }
+};
+const bdOpen = k => {
+  bdKind = k; const own = OWN.includes(k);
+  lines = own ? [...NEWS[k]] : [...new Set([...NEWS[k], ...newsBase(k)])].slice(0, 7); first = JSON.stringify(lines);
+  $('bd-h').textContent = k + ' 알림글'; $('bd-msg').textContent = ''; $('bd-reset').hidden = !own; drawLines();
+};
+const bdClose = () => { if (JSON.stringify(readLines()) === first || confirm('저장하지 않은 내용이 있습니다. 그래도 닫을까요?')) bd.close(); };
+document.querySelectorAll('.pen').forEach(b => b.onclick = () => { bdOpen(b.dataset.board); bd.showModal(); bd.scrollTop = 0; });
+// 마우스가 없는 휴대폰: 알림글을 누르면 메모가 뜸
+$('news').addEventListener('click', e => { const r = e.target.closest('.roll'); document.querySelectorAll('#news .show').forEach(x => x.classList.remove('show')); if (r && me && me.kind === 'adm') r.parentNode.classList.add('show'); });
+$('bd-x').onclick = bdClose; bd.addEventListener('cancel', e => { e.preventDefault(); bdClose(); }); bd.addEventListener('keydown', e => { if (e.key === 'Escape') e.stopPropagation(); });
+$('bd-add').onclick = () => { readLines().push(''); drawLines(lines.length - 1); };
+$('bd-list').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; readLines();
+  if (b.dataset.del) { lines.splice(+b.dataset.del, 1); drawLines(); $('bd-add').focus(); }
+  else { const i = +b.dataset.up; lines.splice(i - 1, 0, ...lines.splice(i, 1)); drawLines(); const n = $('bd-list').querySelector(`[data-up="${i - 1}"]`); (n.disabled ? n.nextSibling : n).focus(); }
+};
+const bdSave = async items => {
+  const all = bd.querySelectorAll('button,input'); all.forEach(x => x.disabled = true); $('bd-msg').textContent = '저장하는 중입니다.'; let text = '', ok = false;
+  try {
+    const out = await send({ action: 'newsSet', kind: bdKind, items, was: NEWS[bdKind], own: OWN.includes(bdKind) });
+    if (out.news) { setNews(out.news); OWN = out.boards; drawNews(); drawLogin(); bdOpen(bdKind); }
+    ok = out.ok; text = ok ? (items.length ? '저장했습니다. 첫 화면에 바로 나옵니다.' : '처음 안내글로 되돌렸습니다.') : out.error || '저장하지 못했습니다.';
+  } catch { text = '저장됐는지 확인하지 못했습니다. 다시 눌러 주세요.'; }
+  all.forEach(x => x.disabled = false); if (!ok || items.length) { const at = lines; drawLines(); lines = at; } $('bd-msg').textContent = text;
+};
+$('bd-form').onsubmit = e => {
+  e.preventDefault(); if ($('bd-go').disabled) return; const items = readLines().map(t => t.trim()).filter(Boolean);
+  if (!items.length) { $('bd-msg').textContent = '알림글을 하나 이상 남겨 주세요. 처음 안내글을 쓰려면 창을 닫으시면 됩니다.'; return; }
+  bdSave(items);
+};
+$('bd-reset').onclick = () => { if (confirm(bdKind + ' 칸에 직접 쓴 글을 모두 지우고 처음 안내글로 되돌릴까요?')) bdSave([]); };
+
 /* 대관 신청: 같은 내용을 두 번 보내도 한 건만 접수됩니다 */
 const ap = $('apply'), KINDS = { 소극장: ['쓰임', ['연극', '음악회', '발표회', '강연', '그 밖의 행사'], '예상 인원', '예: 60명'], 갤러리: ['작품 종류', ['회화', '사진', '서예', '공예', '조각', '그 밖의 작품'], '작품 수', '예: 20점'] };
 let place = '';
@@ -1165,6 +1219,7 @@ $('shows').innerHTML = '<div class="empty">공연 일정을 불러오는 중입�
     if (d.exhibits) CHURCH.exhibits = d.exhibits;
     if (d.works) CHURCH.works = d.works;
     if (d.news) setNews(d.news);
+    OWN = d.boards || null;
     canLogin = !!d.login; document.querySelectorAll('[data-apply]').forEach(b => b.hidden = !d.apply);
     for (const k of ['rows', 'cols', 'aisle', 'seatsAreExample']) T[k] = d.info[k];
     CHURCH.worship = d.worship; T.shows = d.shows; live = true;

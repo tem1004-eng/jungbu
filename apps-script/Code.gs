@@ -171,6 +171,30 @@ function news_(ss) {
   return rows_(ss, '소식').map(function (r) { return [r[0].trim(), r[1].trim().slice(0, 80)]; }).filter(function (r) { return r[0] && r[1]; });
 }
 
+// 관리자가 홈페이지에서 직접 고친 칸. 이 칸은 시트 '소식'에 적힌 글만 나옵니다
+function boards_() { return String(PropertiesService.getScriptProperties().getProperty('NEWS_OWN') || '').split(',').filter(String); }
+function newsSet_(ss, p) {
+  const kind = String(p.kind), sh = ss.getSheetByName('소식');
+  if (NEWS_KINDS.indexOf(kind) < 0 || !Array.isArray(p.items)) return { ok: false, error: '고칠 칸을 찾지 못했습니다.' };
+  const items = p.items.map(function (t) { return clean_(t, 80); }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).slice(0, 10);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const now = news_(ss).filter(function (n) { return n[0] === kind; }).map(function (n) { return n[1]; }), own = boards_();
+    if (JSON.stringify(now) !== JSON.stringify(p.was) || (own.indexOf(kind) >= 0) !== !!p.own) return { ok: false, stale: true, news: news_(ss), boards: own, error: '그 사이 다른 관리자가 고쳤습니다. 지금 내용을 다시 불러왔으니 확인하고 고쳐 주세요.' };
+    const rows = rows_(ss, '소식');
+    for (let i = rows.length - 1; i >= 0; i--) if (rows[i][0].trim() === kind) sh.getRange(i + 2, 1, 1, 2).setValues([['', '']]);
+    items.slice().reverse().forEach(function (t) {
+      sh.insertRowAfter(1);
+      sh.getRange(2, 1, 1, 2).setNumberFormat('@').setFontWeight('normal').setValues([[kind, t]]);
+    });
+    for (let i = rows_(ss, '소식').length - 1; i >= items.length; i--) if (rows_(ss, '소식')[i].slice(0, 2).join('').trim() === '') sh.deleteRow(i + 2);
+    PropertiesService.getScriptProperties().setProperty('NEWS_OWN', own.filter(function (k) { return k !== kind; }).concat(items.length ? [kind] : []).join(','));
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return { ok: true, news: news_(ss), boards: boards_() };
+}
+
 function link_(v) { v = String(v).trim(); return /^https:\/\//.test(v) ? v : ''; }
 
 // 갤러리: 공개 칸이 예인 전시와 작품. 작품은 사진 주소가 있어야 나옵니다.
@@ -303,7 +327,7 @@ function doGet() {
     const ss = ready_(), info = info_(ss), shows = shows_(ss);
     shows.forEach(function (s) { s.taken = [].concat.apply([], taken_(ss, s.id).map(seatList_)); });
     const worship = rows_(ss, '예배').filter(function (r) { return r[0].trim(); }).map(function (r) { return r.slice(0, 3); });
-    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 3); }), sermons: sermons_(info), news: news_(ss), people: people_(ss), depts: depts_(ss), photos: photos_(ss), exhibits: exhibits_(ss), works: works_(ss), login: !!ss.getSheetByName('회원'), apply: !!ss.getSheetByName('대관') });
+    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 3); }), sermons: sermons_(info), news: news_(ss), boards: boards_(), people: people_(ss), depts: depts_(ss), photos: photos_(ss), exhibits: exhibits_(ss), works: works_(ss), login: !!ss.getSheetByName('회원'), apply: !!ss.getSheetByName('대관') });
   } catch (e) { console.error(e); return json_({ ok: false, error: '내용을 불러오지 못했습니다.' }); }
 }
 
@@ -316,11 +340,12 @@ function action_(p) {
   if (p.action === 'admin') return admin_(ss, p);
   if (p.action === 'logout') { if (p.token) CacheService.getScriptCache().remove('admin-' + p.token); return { ok: true }; }
   if (p.action === 'apply') return apply_(ss, p);
-  if (['adminCount', 'adminList', 'adminSet', 'photoAdd', 'photoDel', 'deptSet'].indexOf(p.action) >= 0) {
+  if (['adminCount', 'adminList', 'adminSet', 'photoAdd', 'photoDel', 'deptSet', 'newsSet'].indexOf(p.action) >= 0) {
     const who = who_(p);
     if (!who) return { ok: false, expired: true, error: '관리자로 다시 로그인해 주세요.' };
     if (p.action === 'photoAdd') return photoAdd_(ss, p, who);
     if (p.action === 'photoDel') return photoDel_(ss, p);
+    if (p.action === 'newsSet') return newsSet_(ss, p);
     if (p.action === 'deptSet') return deptSet_(ss, p);
     return p.action === 'adminCount' ? { ok: true, count: count_(ss) } : p.action === 'adminList' ? board_(ss) : set_(ss, p, who);
   }
