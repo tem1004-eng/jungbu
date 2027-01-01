@@ -53,7 +53,7 @@ const THEATER = {
   name: '소극장 중부',
   phone: '0507-1366-6124',
   // 객석: 줄 수, 한 줄 좌석 수, 가운데 통로가 몇 번 좌석 뒤에 있는지
-  rows: 6, cols: 8, aisle: 4,
+  rows: 8, cols: 8, aisle: 4,
   seatsAreExample: true,             // 실제 배치로 바꾼 뒤 false
   // 다가오는 공연. 날짜가 지나면 자동으로 '지난 무대'로 내려갑니다.
   // { title:'제목', kind:'연극', date:'2027-02-20', time:'19:00', age:'누구나', text:'소개', art:'chair', poster:'' }
@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scene{min-height:100vh;min-height:100svh;padding:clamp(40px,8vh,96px) clamp(22px,4.4vw,76px);display:flex;flex-direction:column;justify-content:center;gap:26px}
 .scene>*{max-width:640px;width:100%}
 #open{background:var(--red);color:#fff}
-#worship{background:var(--sun)}
+#church{background:var(--sun)}
 #theater{background:var(--night);color:#fff}
 #seats{background:var(--rose)}
 #gallery{background:var(--coral)}
@@ -99,7 +99,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 무대 장치 */
 .world{position:absolute;inset:0;transform-origin:50% 62%;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
 .set{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
-[data-scene=open] .s-open,[data-scene=worship] .s-worship,[data-scene=theater] .s-play,[data-scene=seats] .s-play,[data-scene=gallery] .s-gallery,[data-scene=way] .s-way{opacity:1}
+[data-scene=open] .s-open,[data-scene=church] .s-worship,[data-scene=theater] .s-play,[data-scene=seats] .s-play,[data-scene=gallery] .s-gallery,[data-scene=way] .s-way{opacity:1}
 [data-scene=seats] .world{transform:scale(var(--vs,1))}
 .s-play g{transition:transform .9s cubic-bezier(.3,.7,.2,1)}
 [data-scene=seats] .far{transform:translateX(calc(var(--vx,0)*26px))}
@@ -132,6 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .films span{display:block;font-weight:400;font-size:14px}
 .past{list-style:none;margin:12px 0 0;padding:0;border-top:2px solid}
 .past li{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:0 14px;padding:11px 0;border-bottom:1px solid #fff5}
+#church .past li{border-color:#2a141055}#church h3+.past{margin-top:12px}
 .rent{background:#fff;color:var(--ink);border-radius:14px;padding:20px 22px;display:grid;gap:8px;justify-items:start}
 .cue a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:99px;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;color:var(--ink)}
 .cue a[aria-current]{background:var(--red);color:#fff}
@@ -363,35 +364,45 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   <div class="curtain l shut" aria-hidden="true"></div><div class="curtain r shut" aria-hidden="true"></div>
   <svg class="valance" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#5f0616" d="M0 0h600v62q-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0z"/><path fill="#a3102a" d="M0 0h600v52q-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0z"/><path fill="none" stroke="#ffd75e" stroke-width="3" d="M0 50q50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0"/></svg>
   <div class="view" id="view" role="status"></div>
-  <nav class="cue" aria-label="장면 메뉴"><a href="#open">처음</a><a href="#worship">예배</a><a href="#theater">공연</a><a href="#seats">객석</a><a href="#gallery">갤러리</a><a href="#way">오시는 길</a></nav>
+  <nav class="cue" aria-label="장면 메뉴"><a href="#open">처음</a><a href="#church">교회</a><a href="#theater">소극장</a><a href="#gallery">갤러리</a><a href="#way">오시는 길</a></nav>
 </header>
 
 <main>
   <section class="scene" id="open">
     <h1>구미중부교회</h1>
     <p class="lead">말씀이 삶이 되고, 삶이 아름다운 이야기가 되는 곳. 한 공간이 주중에는 극장으로, 주일에는 예배당으로 바뀝니다.</p>
-    <div class="seg" role="group" aria-label="무대 바꿔 보기"><button type="button" data-set="theater" aria-pressed="false">주중엔 극장</button><button type="button" data-set="worship" aria-pressed="false">주일엔 예배당</button></div>
-    <div class="row"><a class="btn full" href="#worship">예배 안내</a><a class="btn" href="#theater">소극장 공연</a></div>
+    <div class="seg" role="group" aria-label="무대 바꿔 보기"><button type="button" data-set="theater" aria-pressed="false">주중엔 극장</button><button type="button" data-set="church" aria-pressed="false">주일엔 예배당</button></div>
+    <div class="row"><a class="btn full" href="#church">예배 안내</a><a class="btn" href="#theater">소극장 공연</a></div>
     <a class="next" id="next" href="#theater"></a>
   </section>
 
-  <section class="scene" id="worship">
-    <h2>예배에 오세요</h2>
+  <section class="scene" id="church">
+    <div><h2>교회</h2><p class="lead" style="margin-top:12px">성경을 삶의 기준으로 삼고 바른 말씀을 전하는 교회입니다. 소극장과 갤러리를 열어 이웃과 만납니다.</p></div>
+    <h3>예배 시간</h3>
     <ul class="times" id="times"></ul>
     <div><h3>최근 설교</h3><div class="films" id="films" style="margin-top:12px"></div></div>
+    <div><h3>걸어온 길</h3><ul class="past">
+      <li><span>1980년</span><b>교회 설립</b></li>
+      <li><span>1999년</span><b>성전 건축, 입당예배</b></li>
+      <li><span>2001년</span><b>이레교회와 합병</b></li>
+      <li><span>2008년</span><b>김상복 목사 위임</b></li>
+      <li><span>2025년</span><b>소극장 중부, 갤러리 중부 개관</b></li>
+    </ul></div>
     <p>처음 오시는 분은 주일 예배 때 안내위원이 도와드립니다.</p>
     <dl class="facts"><dt>담임목사</dt><dd>김상복 목사 (2008년 위임)</dd><dt>소속</dt><dd>대한예수교장로회(합동), 1980년 설립</dd></dl>
     <div class="row"><a class="btn full tel">전화로 문의</a><a class="btn" id="yt" hidden target="_blank" rel="noopener">유튜브 채널</a></div>
   </section>
 
   <section class="scene" id="theater">
-    <div><h2>소극장 중부</h2><p style="margin-top:12px">2025년 9월에 문을 연 교회 안 공연장입니다. 의자까지 모두 옮길 수 있어 연극과 음악회, 발표회에 맞게 바뀝니다.</p></div>
+    <div><h2>소극장 중부</h2><p style="margin-top:12px">2025년 9월에 문을 연 60석 이상의 공연장입니다. 의자까지 모두 옮길 수 있어 연극과 음악회, 발표회에 맞게 바뀝니다.</p></div>
     <div class="shows" id="shows"></div>
+    <div class="row"><a class="btn full" href="#seats">객석 들어가기</a></div>
     <div id="past" hidden><h3>지난 무대</h3><ul class="past"></ul></div>
     <div class="rent"><h3>발표회 장소를 찾으시나요?</h3><p>어린이집과 유치원 발표회에는 무료로 빌려 드립니다. 날짜는 전화로 상의해 주세요.</p><a class="btn full ttel"></a></div>
   </section>
 
-  <section class="scene" id="seats">
+  <section class="scene" id="seats" hidden>
+    <div class="row"><button class="btn" id="leave" type="button">소극장으로 돌아가기</button></div>
     <div><h2>내 자리에서 본 무대</h2><p style="margin-top:12px">자리를 누르면 무대가 그 자리에서 보이는 모습으로 바뀝니다. <span id="seatnote"></span></p></div>
     <label for="show">공연<select id="show"></select></label>
     <div class="plan" id="plan" role="group" aria-label="좌석 선택"></div>
@@ -471,7 +482,7 @@ $('shows').innerHTML = coming.map((s, i) => `<article class="ticket"><div class=
   || '<div class="empty"><h3>다음 공연을 준비하고 있습니다</h3><p>일정이 정해지면 이 자리에 올립니다.</p></div>';
 const old = past.map(s => [s.date.slice(0, 4) + '년 ' + when(s), s.title]).concat(T.history);
 $('past').hidden = !old.length;
-document.querySelector('.past').innerHTML = old.map(([d, t]) => `<li><span>${esc(d)}</span><b>${esc(t)}</b></li>`).join('');
+document.querySelector('#past .past').innerHTML = old.map(([d, t]) => `<li><span>${esc(d)}</span><b>${esc(t)}</b></li>`).join('');
 $('next').innerHTML = coming[0] ? `다음 공연${coming[0].example ? ' (예시)' : ''}<b>${esc(coming[0].title)}</b>${when(coming[0])}` : '소극장 중부<b>다음 공연을 준비하고 있습니다</b>지난 무대 보기';
 $('show').innerHTML = coming.map((s, i) => `<option value="${i}">${esc(s.title)}, ${when(s)}${s.example ? ' (예시)' : ''}</option>`).join('') || '<option value="">예정된 공연이 없습니다</option>';
 };
@@ -481,7 +492,7 @@ $('shows').addEventListener('click', e => { const a = e.target.closest('[data-i]
 const ROWS = '가나다라마바사아자차카타파하';
 const picked = new Set(), name = (r, c) => `${ROWS[r]}열 ${c + 1}번`;
 const drawPlan = () => {
-$('seatnote').textContent = T.seatsAreExample ? '좌석 배치는 예시입니다.' : '';
+$('seatnote').textContent = T.seatsAreExample ? '객석은 60석 이상이며, 그림의 배치는 예시입니다.' : '';
 const tracks = `22px repeat(${T.aisle},minmax(0,1fr)) 12px repeat(${T.cols - T.aisle},minmax(0,1fr))`;
 $('plan').innerHTML = '<div class="front">무대</div>' + Array.from({ length: T.rows }, (_, r) => `<div class="line" style="grid-template-columns:${tracks}"><span>${ROWS[r]}</span>` + Array.from({ length: T.cols }, (_, c) => (c === T.aisle ? '<i></i>' : '') + `<button type="button" class="seat" data-r="${r}" data-c="${c}" aria-pressed="false" aria-label="${name(r, c)}">${c + 1}</button>`).join('') + '</div>').join('');
 };
@@ -574,7 +585,22 @@ $('next').innerHTML = '소극장 중부<b>공연 일정 보기</b>';
     $('how').textContent = `자리는 접수하는 즉시 잡힙니다. 변경과 취소는 ${T.phone}로 전화해 주세요.`;
   } catch {}
   draw();
+  if (location.hash === '#seats') $('seats').scrollIntoView({ behavior: 'instant' });
 })();
+
+/* 객석: 소극장에서 들어갈 때만 열림 */
+const enter = () => { if (location.hash === '#seats' && $('seats').hidden) { $('seats').hidden = false; $('seats').scrollIntoView(); } };
+document.addEventListener('click', e => {
+  if (!e.target.closest('a[href="#seats"]')) return;
+  e.preventDefault(); $('seats').hidden = false;
+  if (location.hash !== '#seats') history.pushState(null, '', '#seats');
+  $('seats').scrollIntoView();
+});
+$('leave').onclick = () => {
+  $('theater').scrollIntoView({ behavior: 'instant' }); $('seats').hidden = true;
+  history.replaceState(null, '', '#theater'); document.querySelector('#theater a[href="#seats"]').focus({ preventScroll: true });
+};
+addEventListener('hashchange', enter); enter();
 
 /* 장면 전환: 지금 읽는 장면에 맞춰 무대를 바꿈 */
 const scenes = [...document.querySelectorAll('.scene')], links = [...document.querySelectorAll('.cue a')];
@@ -588,12 +614,13 @@ segs.forEach(b => b.onclick = () => {
 const sync = () => {
   const top = innerWidth <= 820 ? Math.min(stage.offsetHeight, innerHeight * .6) : 0, line = top + (innerHeight - top) * .45;
   let id = scenes[0].id;
-  for (const s of scenes) if (s.getBoundingClientRect().top <= line) id = s.id;
+  for (const s of scenes) if (!s.hidden && s.getBoundingClientRect().top <= line) id = s.id;
   if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) id = scenes.at(-1).id;
   if (id === current) return;
   current = stage.dataset.scene = id;
   segs.forEach(b => b.setAttribute('aria-pressed', false));
-  links.forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+  const tab = id === 'seats' ? 'theater' : id;
+  links.forEach(a => a.hash === '#' + tab ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 };
 addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
 setTimeout(() => document.querySelectorAll('.shut').forEach(c => c.classList.remove('shut')), 250);
