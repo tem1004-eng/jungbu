@@ -10,6 +10,8 @@
 const TABS = {
   기본정보: ['항목', '값'],
   예배: ['이름', '시간', '장소'],
+  섬기는분: ['직분', '이름', '소개(줄마다 한 가지)', '사진 주소'],
+  부서: ['부서 이름', '모이는 시간', '모이는 곳', '담당', '소개'],
   소식: ['구분', '내용'],
   지난무대: ['때', '내용', '영상 주소'],
   공연: ['공개', '제목', '종류', '날짜', '시간', '관람 연령', '소개', '포스터 주소', '번호(자동)', '입장료', '공연 길이', '만든 사람들'],
@@ -32,6 +34,8 @@ function setup() {
   const seed = {
     기본정보: [['전화', '054-455-6124'], ['주소', '경북 구미시 형곡로12길 6-22'], ['소극장 전화', '0507-1366-6124'], ['유튜브 채널 주소', 'https://www.youtube.com/channel/UCISPlCAn4xBfXwFIUp2KXJQ'], ['갤러리 전시 안내', ''], ['객석 줄 수', '8'], ['한 줄 좌석 수', '8'], ['통로 위치(몇 번 좌석 뒤)', '4'], ['좌석 배치 확정', '아니오']],
     예배: [['주일 낮 예배', '오전 11시', ''], ['주일 말씀 예배', '오후 2시', ''], ['수요 저녁 예배', '오후 7시 30분', ''], ['금요 기도회', '오후 9시', ''], ['새벽 기도회', '매일 오전 5시', '']],
+    섬기는분: [['담임목사', '김상복', '총신대학교 신학박사(Th.D.)\n대구가톨릭대학교 교육학석사\n총신대학교 신학대학원\n대구가톨릭대학교 경영학\n대신대학교', ''], ['장로', '최철웅', '', '']],
+    부서: [],
     소식: [],
     지난무대: [['2026년 10월 15~16일', '연극 〈그녀들만 아는 공소시효〉', 'https://www.youtube.com/watch?v=bl9VJiDke4E'], ['2025년', '음악회 〈12월의 밤〉', ''], ['2025년 9월 20일', '소극장 중부, 갤러리 중부 개관', '']],
     공연: [['아니오', '공연 제목', '연극', '2027-02-20', '19:00', '누구나', '공연 소개 한두 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '', '', '무료', '90분', '극단, 연출, 출연']],
@@ -149,6 +153,12 @@ function news_(ss) {
 function link_(v) { v = String(v).trim(); return /^https:\/\//.test(v) ? v : ''; }
 
 // 갤러리: 공개 칸이 예인 전시와 작품. 작품은 사진 주소가 있어야 나옵니다.
+// 이름이 적힌 줄만 내보냅니다. at: 꼭 있어야 하는 칸
+function list_(ss, name, at) {
+  if (!ss.getSheetByName(name)) return [];
+  return rows_(ss, name).filter(function (r) { return r[at].trim(); }).map(function (r) { return r.slice(0, TABS[name].length).map(function (v) { return v.trim(); }); });
+}
+function people_(ss) { return list_(ss, '섬기는분', 1).map(function (r) { r[3] = link_(r[3]); return r; }); }
 function exhibits_(ss) {
   if (!ss.getSheetByName('전시')) return [];
   return rows_(ss, '전시').filter(function (r) { return yes_(r[0]) && r[1].trim(); }).map(function (r) {
@@ -195,7 +205,7 @@ function doGet() {
     const ss = book_(), info = info_(ss), shows = shows_(ss);
     shows.forEach(function (s) { s.taken = [].concat.apply([], taken_(ss, s.id).map(seatList_)); });
     const worship = rows_(ss, '예배').filter(function (r) { return r[0].trim(); }).map(function (r) { return r.slice(0, 3); });
-    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 3); }), sermons: sermons_(info), news: news_(ss), exhibits: exhibits_(ss), works: works_(ss), login: !!ss.getSheetByName('회원') });
+    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 3); }), sermons: sermons_(info), news: news_(ss), people: people_(ss), depts: list_(ss, '부서', 0), exhibits: exhibits_(ss), works: works_(ss), login: !!ss.getSheetByName('회원') });
   } catch (e) { console.error(e); return json_({ ok: false, error: '내용을 불러오지 못했습니다.' }); }
 }
 
