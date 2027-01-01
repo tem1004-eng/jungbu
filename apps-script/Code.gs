@@ -12,6 +12,7 @@ const TABS = {
   예배: ['이름', '시간', '장소'],
   섬기는분: ['직분', '이름', '소개(줄마다 한 가지)', '사진 주소'],
   부서: ['부서 이름', '모이는 시간', '모이는 곳', '담당', '소개', '사진 주소'],
+  사진: ['올린 날', '부서', '설명', '사진 주소', '번호(자동)', '올린 사람'],
   소식: ['구분', '내용'],
   지난무대: ['때', '내용', '영상 주소'],
   공연: ['공개', '제목', '종류', '날짜', '시간', '관람 연령', '소개', '포스터 주소', '번호(자동)', '입장료', '공연 길이', '만든 사람들'],
@@ -42,6 +43,7 @@ function setup() {
     예배: [['주일 낮 예배', '오전 11시', ''], ['주일 말씀 예배', '오후 2시', ''], ['수요 저녁 예배', '오후 7시 30분', ''], ['금요 기도회', '오후 9시', ''], ['새벽 기도회', '매일 오전 5시', '']],
     섬기는분: [['담임목사', '김상복', '대신대학교 교수\n총신대학교 신학박사(Th.D.)\n대구가톨릭대학교 교육학석사\n총신대학교 신학대학원\n대구가톨릭대학교 경영학', 'https://tem1004-eng.github.io/jungbu/img/pastor.webp'], ['장로', '최철웅', '', '']],
     부서: [['주일학교', '', '', '', '어린이들이 말씀을 배우는 부서입니다.', ''], ['중고등부', '', '', '', '중고등학생들이 함께 예배하는 부서입니다.', ''], ['청년부', '', '', '', '청년들이 말씀과 삶을 나누는 부서입니다.', '']],
+    사진: [],
     소식: [],
     지난무대: [['2026년 10월 15~16일', '연극 〈그녀들만 아는 공소시효〉', 'https://www.youtube.com/watch?v=bl9VJiDke4E'], ['2025년', '음악회 〈12월의 밤〉', ''], ['2025년 9월 20일', '소극장 중부, 갤러리 중부 개관', '']],
     공연: [['아니오', '공연 제목', '연극', '2027-02-20', '19:00', '누구나', '공연 소개 한두 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '', '', '무료', '90분', '극단, 연출, 출연']],
@@ -76,6 +78,7 @@ function setup() {
     SpreadsheetApp.flush();
   }
   try { Logger.log('오늘 더 보낼 수 있는 알림 메일: ' + MailApp.getRemainingDailyQuota() + '통'); } catch (e) { console.error(e); }
+  try { folder_(); } catch (e) { console.error(e); }   // 부서 사진을 담을 드라이브 폴더
   if (!props.getProperty('PIN_KEY')) props.setProperty('PIN_KEY', Utilities.getUuid() + Utilities.getUuid());
   Logger.log('유튜브에서 찾은 설교: ' + sermons_(info_(ss)).length + '개');
   Logger.log('내용을 고치는 시트: ' + ss.getUrl());
@@ -177,6 +180,83 @@ function list_(ss, name, at) {
   return rows_(ss, name).filter(function (r) { return r[at].trim(); }).map(function (r) { return r.slice(0, TABS[name].length).map(function (v) { return v.trim(); }); });
 }
 function people_(ss) { return list_(ss, '섬기는분', 1).map(function (r) { r[3] = link_(r[3]); return r; }); }
+function depts_(ss) { return list_(ss, '부서', 0).map(function (r) { r[5] = link_(r[5]); return r; }); }
+
+// 부서마다 최근 사진 60장까지. 새로 올린 것이 맨 위입니다. [주소, 설명, 날짜, 번호]
+function photos_(ss) {
+  const out = {};
+  list_(ss, '사진', 3).forEach(function (r) {
+    if (!r[1] || !link_(r[3])) return;
+    const a = out[r[1]] = out[r[1]] || [];
+    if (a.length < 60) a.push([r[3], r[2], r[0].slice(0, 10), r[4] || r[3]]);
+  });
+  return out;
+}
+function folder_() {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty('PHOTO_FOLDER');
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { console.error(e); } }
+  const made = DriveApp.createFolder('구미중부교회 부서 사진');
+  props.setProperty('PHOTO_FOLDER', made.getId());
+  return made;
+}
+function photoAdd_(ss, p, who) {
+  const dept = String(p.dept || '').trim(), id = String(p.id || ''), sh = ss.getSheetByName('사진');
+  if (!sh || !depts_(ss).some(function (d) { return d[0] === dept; })) return { ok: false, error: '부서를 찾지 못했습니다.' };
+  if (!/^[\w-]{16,40}$/.test(id)) return { ok: false, error: '사진을 다시 골라 주세요.' };
+  const have = function () { return rows_(ss, '사진').some(function (r) { return r[4] === id; }); };
+  if (have()) return { ok: true, photos: photos_(ss) };   // 다시 보내도 한 장만
+  const m = String(p.data || '').match(/^data:image\/jpeg;base64,([A-Za-z0-9+\/=]+)$/);
+  if (!m || m[1].length > 5600000) return { ok: false, error: '올릴 수 없는 사진입니다.' };
+  const bytes = Utilities.base64Decode(m[1]);
+  if ((bytes[0] & 255) !== 255 || (bytes[1] & 255) !== 216) return { ok: false, error: '올릴 수 없는 사진입니다.' };
+  let file;
+  try {
+    file = folder_().createFile(Utilities.newBlob(bytes, 'image/jpeg', dept + ' ' + now_().replace(/:/g, '-') + '.jpg'));
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  } catch (e) {
+    console.error(e);
+    if (file) try { file.setTrashed(true); } catch (x) { console.error(x); }
+    return { ok: false, error: '드라이브에 사진을 저장하지 못했습니다. 앱스크립트에서 setup을 한 번 실행하고 권한을 허용해 주세요.' };
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    if (have()) file.setTrashed(true);
+    else {
+      sh.insertRowAfter(1);
+      sh.getRange(2, 1, 1, 6).setNumberFormat('@').setFontWeight('normal').setValues([[now_(), dept, clean_(p.text, 100), 'https://drive.google.com/file/d/' + file.getId() + '/view', id, who]]);
+      SpreadsheetApp.flush();
+    }
+  } finally { lock.releaseLock(); }
+  return { ok: true, photos: photos_(ss) };
+}
+function photoDel_(ss, p) {
+  const sh = ss.getSheetByName('사진'), lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const rows = rows_(ss, '사진'), i = rows.findIndex(function (r) { return String(p.id) && (r[4].trim() || r[3].trim()) === String(p.id); });
+    if (i >= 0) {
+      const made = rows[i][4].trim(), m = rows[i][3].match(/\/d\/([\w-]{20,})/);
+      sh.deleteRow(i + 2);
+      SpreadsheetApp.flush();
+      // 홈페이지에서 올린 사진만 드라이브 휴지통으로. 시트에 직접 적은 주소의 원본은 건드리지 않습니다
+      if (made && m) try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) { console.error(e); }
+    }
+  } finally { lock.releaseLock(); }
+  return { ok: true, photos: photos_(ss) };
+}
+function deptSet_(ss, p) {
+  const sh = ss.getSheetByName('부서'), lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const i = rows_(ss, '부서').findIndex(function (r) { return r[0].trim() === String(p.dept || '').trim() && r[0].trim(); });
+    if (i < 0) return { ok: false, error: '부서를 찾지 못했습니다.' };
+    const text = String(p.text || '').split(/\r?\n/).map(function (l) { return clean_(l, 300); }).join('\n').trim().slice(0, 1500);
+    sh.getRange(i + 2, 2, 1, 4).setNumberFormat('@').setValues([[clean_(p.time, 60), clean_(p.place, 60), clean_(p.lead, 60), text]]);
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return { ok: true, depts: depts_(ss) };
+}
 function exhibits_(ss) {
   if (!ss.getSheetByName('전시')) return [];
   return rows_(ss, '전시').filter(function (r) { return yes_(r[0]) && r[1].trim(); }).map(function (r) {
@@ -223,7 +303,7 @@ function doGet() {
     const ss = ready_(), info = info_(ss), shows = shows_(ss);
     shows.forEach(function (s) { s.taken = [].concat.apply([], taken_(ss, s.id).map(seatList_)); });
     const worship = rows_(ss, '예배').filter(function (r) { return r[0].trim(); }).map(function (r) { return r.slice(0, 3); });
-    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 3); }), sermons: sermons_(info), news: news_(ss), people: people_(ss), depts: list_(ss, '부서', 0).map(function (r) { r[5] = link_(r[5]); return r; }), exhibits: exhibits_(ss), works: works_(ss), login: !!ss.getSheetByName('회원'), apply: !!ss.getSheetByName('대관') });
+    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 3); }), sermons: sermons_(info), news: news_(ss), people: people_(ss), depts: depts_(ss), photos: photos_(ss), exhibits: exhibits_(ss), works: works_(ss), login: !!ss.getSheetByName('회원'), apply: !!ss.getSheetByName('대관') });
   } catch (e) { console.error(e); return json_({ ok: false, error: '내용을 불러오지 못했습니다.' }); }
 }
 
@@ -236,9 +316,12 @@ function action_(p) {
   if (p.action === 'admin') return admin_(ss, p);
   if (p.action === 'logout') { if (p.token) CacheService.getScriptCache().remove('admin-' + p.token); return { ok: true }; }
   if (p.action === 'apply') return apply_(ss, p);
-  if (['adminCount', 'adminList', 'adminSet'].indexOf(p.action) >= 0) {
+  if (['adminCount', 'adminList', 'adminSet', 'photoAdd', 'photoDel', 'deptSet'].indexOf(p.action) >= 0) {
     const who = who_(p);
     if (!who) return { ok: false, expired: true, error: '관리자로 다시 로그인해 주세요.' };
+    if (p.action === 'photoAdd') return photoAdd_(ss, p, who);
+    if (p.action === 'photoDel') return photoDel_(ss, p);
+    if (p.action === 'deptSet') return deptSet_(ss, p);
     return p.action === 'adminCount' ? { ok: true, count: count_(ss) } : p.action === 'adminList' ? board_(ss) : set_(ss, p, who);
   }
   if (p.action !== 'newsAdd' && p.action !== 'newsDel') return { ok: false, error: '알 수 없는 요청입니다.' };
