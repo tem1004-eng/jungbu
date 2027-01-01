@@ -13,8 +13,10 @@ const TABS = {
   소식: ['구분', '내용'],
   지난무대: ['때', '내용'],
   공연: ['공개', '제목', '종류', '날짜', '시간', '관람 연령', '소개', '포스터 주소', '번호(자동)'],
-  예약: ['접수 시각', '공연', '일시', '좌석', '이름', '연락처', '상태', '공연 번호']
+  예약: ['접수 시각', '공연', '일시', '좌석', '이름', '연락처', '상태', '공연 번호'],
+  회원: ['가입 시각', '이름', '확인값(자동)']
 };
+const NEWS_KINDS = ['교회', '소극장', '갤러리'];
 const MAX_SEATS = 6;
 const ROW_NAMES = '가나다라마바사아자차카타파하';
 
@@ -30,7 +32,8 @@ function setup() {
     소식: [],
     지난무대: [['2026년 10월 15~16일', '연극 〈그녀들만 아는 공소시효〉'], ['2025년', '음악회 〈12월의 밤〉'], ['2025년 9월 20일', '소극장 중부, 갤러리 중부 개관']],
     공연: [['아니오', '공연 제목', '연극', '2027-02-20', '19:00', '누구나', '공연 소개 한두 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '', '']],
-    예약: []
+    예약: [],
+    회원: []
   };
   Object.keys(TABS).forEach(function (name) {
     if (ss.getSheetByName(name)) return;              // 이미 있는 탭은 건드리지 않습니다
@@ -40,6 +43,12 @@ function setup() {
     sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
     sh.setFrozenRows(1);
   });
+  // 관리자 로그인에 쓸 비밀번호 칸. 여섯 자 이상 적으면 켜지고, 비워 두면 관리자 로그인은 꺼져 있습니다.
+  const base = ss.getSheetByName('기본정보');
+  if (!rows_(ss, '기본정보').some(function (r) { return r[0].trim() === '관리자 비밀번호'; })) {
+    base.getRange(base.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([['관리자 비밀번호', '']]);
+  }
+  if (!props.getProperty('PIN_KEY')) props.setProperty('PIN_KEY', Utilities.getUuid() + Utilities.getUuid());
   Logger.log('유튜브에서 찾은 설교: ' + sermons_(info_(ss)).length + '개');
   Logger.log('내용을 고치는 시트: ' + ss.getUrl());
 }
@@ -154,14 +163,82 @@ function doGet() {
     const ss = book_(), info = info_(ss), shows = shows_(ss);
     shows.forEach(function (s) { s.taken = [].concat.apply([], taken_(ss, s.id).map(seatList_)); });
     const worship = rows_(ss, '예배').filter(function (r) { return r[0].trim(); }).map(function (r) { return r.slice(0, 3); });
-    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 2); }), sermons: sermons_(info), news: news_(ss) });
+    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 2); }), sermons: sermons_(info), news: news_(ss), login: !!ss.getSheetByName('회원') });
   } catch (e) { console.error(e); return json_({ ok: false, error: '내용을 불러오지 못했습니다.' }); }
+}
+
+/* ---------- 로그인 ---------- */
+function clean_(v, max) { return String(v == null ? '' : v).replace(/[\x00-\x1f]/g, ' ').replace(/^[\s=+\-@']+/, '').trim().slice(0, max); }
+
+function action_(p) {
+  const ss = book_();
+  if (p.action === 'login') return member_(ss, p);
+  if (p.action === 'admin') return admin_(ss, p);
+  if (p.action === 'logout') { if (p.token) CacheService.getScriptCache().remove('admin-' + p.token); return { ok: true }; }
+  if (p.action !== 'newsAdd' && p.action !== 'newsDel') return { ok: false, error: '알 수 없는 요청입니다.' };
+
+  if (!/^[\w-]{30,80}$/.test(String(p.token)) || !CacheService.getScriptCache().get('admin-' + p.token)) return { ok: false, expired: true, error: '관리자로 다시 로그인해 주세요.' };
+  const kind = String(p.kind), text = clean_(p.text, 80), sh = ss.getSheetByName('소식');
+  if (NEWS_KINDS.indexOf(kind) < 0 || !text) return { ok: false, error: '소식 내용을 적어 주세요.' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    if (p.action === 'newsAdd') {
+      sh.insertRowAfter(1);                           // 새 소식이 맨 위
+      sh.getRange(2, 1, 1, 2).setNumberFormat('@').setFontWeight('normal').setValues([[kind, text]]);
+    } else {
+      const i = rows_(ss, '소식').findIndex(function (r) { return r[0].trim() === kind && clean_(r[1], 80) === text; });
+      if (i >= 0) sh.getRange(i + 2, 1, 1, 2).setValues([['', '']]);
+    }
+    SpreadsheetApp.flush();
+    return { ok: true, news: news_(ss) };
+  } finally { lock.releaseLock(); }
+}
+
+// 휴대폰 뒷자리 네 자리와 이름. 처음이면 등록합니다. 번호는 그대로 적지 않고 확인값으로만 남깁니다.
+function member_(ss, p) {
+  const pin = String(p.pin), name = clean_(p.name, 20).replace(/\s+/g, '');
+  if (!/^\d{4}$/.test(pin)) return { ok: false, error: '휴대폰 뒷자리 네 자리를 넣어 주세요.' };
+  if (!name) return { ok: false, error: '이름을 넣어 주세요.' };
+  const key = PropertiesService.getScriptProperties().getProperty('PIN_KEY');
+  if (!key || !ss.getSheetByName('회원')) return { ok: false, error: '로그인을 준비하고 있습니다.' };
+  const mark = Utilities.base64Encode(Utilities.computeHmacSha256Signature(name + '/' + pin, key, Utilities.Charset.UTF_8));
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    if (rows_(ss, '회원').some(function (r) { return r[2] === mark; })) return { ok: true, name: name };
+    const cache = CacheService.getScriptCache(), n = +cache.get('joins') || 0;
+    if (n >= 60) return { ok: false, error: '지금은 등록하는 분이 많습니다. 잠시 뒤에 다시 해 주세요.' };
+    cache.put('joins', String(n + 1), 600);
+    const sh = ss.getSheetByName('회원');
+    sh.getRange(sh.getLastRow() + 1, 1, 1, 3).setNumberFormat('@').setValues([[Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd HH:mm:ss'), name, mark]]);
+    SpreadsheetApp.flush();
+    return { ok: true, name: name, joined: true };
+  } finally { lock.releaseLock(); }
+}
+
+// 관리자: 시트 '기본정보'의 관리자 비밀번호. 다섯 번 틀리면 10분 동안 막습니다.
+function admin_(ss, p) {
+  const row = rows_(ss, '기본정보').filter(function (r) { return r[0].trim() === '관리자 비밀번호'; })[0], real = row ? row[1].trim() : '';
+  if (real.length < 6) return { ok: false, error: '관리자 비밀번호가 아직 없습니다. 구글 시트 기본정보에 여섯 자 이상으로 적어 주세요.' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const cache = CacheService.getScriptCache(), miss = +cache.get('admin-miss') || 0;
+    if (miss >= 5) return { ok: false, error: '여러 번 틀려서 잠시 막혔습니다. 10분 뒤에 다시 해 주세요.' };
+    if (String(p.password || '').trim() !== real) { cache.put('admin-miss', String(miss + 1), 600); return { ok: false, error: '관리자 비밀번호가 맞지 않습니다.' }; }
+    cache.remove('admin-miss');
+    const token = Utilities.getUuid() + Utilities.getUuid();
+    cache.put('admin-' + token, '1', 21600);
+    return { ok: true, token: token };
+  } finally { lock.releaseLock(); }
 }
 
 function doPost(e) {
   let lock;
   try {
     const p = JSON.parse(e.postData.contents);
+    if (p.action) return json_(action_(p));
     const name = String(p.name || '').replace(/[\x00-\x1f]/g, ' ').replace(/^[\s=+\-@']+/, '').trim().slice(0, 30);
     const digits = String(p.phone || '').replace(/\D/g, '');
     if (!name) return json_({ ok: false, error: '이름을 적어 주세요.' });
@@ -194,6 +271,6 @@ function doPost(e) {
     return json_({ ok: true, taken: used.concat(seats) });
   } catch (err) {
     console.error(err);
-    return json_({ ok: false, error: '예약을 저장하지 못했습니다. 전화로 문의해 주세요.' });
+    return json_({ ok: false, error: '저장하지 못했습니다. 전화로 문의해 주세요.' });
   } finally { if (lock) lock.releaseLock(); }
 }
