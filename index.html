@@ -40,11 +40,11 @@ const CHURCH = {
     ['금요 기도회', '오후 9시', ''],
     ['새벽 기도회', '매일 오전 5시', '']
   ],
-  // 최근 설교: 시트에 연결되면 유튜브에서 자동으로 가져옵니다.
+  // 최근 설교 (유튜브에서 '퍼가기 허용'이 켜진 영상만 홈페이지 안에서 재생됩니다): 시트에 연결되면 유튜브에서 자동으로 가져옵니다.
   sermons: [
-    { id: 'e97rWWfhNzc', title: '아버지께로 돌아가자', date: '2026-11-15' },
     { id: 'zPDIAOSPjvw', title: '예수의 사랑을 알자', date: '2026-11-08' },
-    { id: '81ttFr6yJls', title: '나의 권리를 회복하라', date: '2026-11-01' }
+    { id: 'g-41FU4pGwY', title: '주님이 인정하는 참된 믿음', date: '2026-10-25' },
+    { id: 'wnHbIls96qM', title: '예수께서 하신 일', date: '2026-10-18' }
   ],
   gallery: ''                        // 지금 열리는 전시 안내 (한두 문장)
 };
@@ -119,6 +119,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 장면 메뉴 */
 .cue{position:absolute;z-index:7;left:50%;bottom:20px;transform:translateX(-50%);display:flex;background:#fff;border-radius:99px;padding:5px;box-shadow:0 8px 24px #0004}
+/* 무대 위 설교 영상 */
+.viewer{position:absolute;inset:0;z-index:6;background:#16070899;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:13% 16px 84px}
+.viewer iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;box-shadow:0 18px 40px #0009}
+.viewer .bar{background:#160708e0;border-radius:10px;padding:10px 12px 10px 16px}
+.viewer .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.viewer b{flex:1 1 200px;font:400 24px/1.25 "Black Han Sans","Malgun Gothic",sans-serif}
+.viewer .btn{min-height:44px;padding:4px 18px;font-size:15px}
+.viewer button{background:#fff;border-color:#fff;color:var(--ink)}
+.films a[aria-current] img{outline:4px solid var(--red);outline-offset:2px}
+
 /* 첫 화면 무대 바꾸기 */
 .seg{display:inline-flex;width:max-content!important;max-width:100%;border:2px solid #fff;border-radius:99px;padding:4px}
 .seg button{min-height:46px;padding:4px clamp(14px,1.8vw,24px);border:0;border-radius:99px;background:none;font-weight:700}
@@ -128,7 +138,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .films a{text-decoration:none;font-weight:700;line-height:1.35;font-size:16px}
 .films a:hover{text-decoration:underline}
-.films img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#2a1410;margin-bottom:8px}
+.films img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#2a1410;margin-bottom:8px}
 .films span{display:block;font-weight:400;font-size:14px}
 .past{list-style:none;margin:12px 0 0;padding:0;border-top:2px solid}
 .past li{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:0 14px;padding:11px 0;border-bottom:1px solid #fff5}
@@ -194,6 +204,10 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   .house{display:block}
   .stage{height:calc(var(--sh) + var(--cue));border-bottom:0}
   .world,.curtain,.heads{bottom:var(--cue)}
+  .viewer{padding:0;gap:0;bottom:var(--cue)}
+  .viewer iframe{border-radius:0;width:min(100%,calc((var(--sh) - 60px)*16/9));margin-inline:auto}
+  .viewer .bar{padding:8px 12px;flex-wrap:nowrap;border-radius:0}.viewer b{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .viewer .btn{padding:4px 12px;font-size:14px;white-space:nowrap}
   .heads{height:36%}
   .cue{left:0;right:0;bottom:0;transform:none;border-radius:0;height:var(--cue);padding:4px max(6px,env(safe-area-inset-left));justify-content:center;box-shadow:0 2px 0 #2a141022}
   .cue a{padding:0 clamp(6px,2.5vw,18px)}
@@ -374,6 +388,10 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   <div class="curtain l shut" aria-hidden="true"></div><div class="curtain r shut" aria-hidden="true"></div>
   <svg class="valance" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#5f0616" d="M0 0h600v62q-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0z"/><path fill="#a3102a" d="M0 0h600v52q-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0z"/><path fill="none" stroke="#ffd75e" stroke-width="3" d="M0 50q50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0"/></svg>
   <div class="view" id="view" role="status"></div>
+  <div class="viewer" id="viewer" role="region" aria-label="설교 영상" hidden>
+    <div id="film"></div>
+    <div class="bar"><b id="filmname"></b><a class="btn" id="filmlink" target="_blank" rel="noopener">유튜브에서 보기</a><button class="btn" id="filmclose" type="button">닫기</button></div>
+  </div>
   <nav class="cue" aria-label="장면 메뉴"><a href="#open">처음</a><a href="#church">교회</a><a href="#theater">소극장</a><a href="#gallery">갤러리</a><a href="#way">오시는 길</a></nav>
 </header>
 
@@ -460,7 +478,7 @@ const drawInfo = () => {
   document.querySelector('.ttelno').textContent = tp;
   document.querySelector('.rent .ttel').textContent = '대관 문의';
   $('exhibit').hidden = !CHURCH.gallery; $('exhibit').textContent = CHURCH.gallery;
-  $('films').innerHTML = CHURCH.sermons.filter(v => /^[\w-]{11}$/.test(v.id)).slice(0, 3).map(v => `<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">${esc(v.title)}<span>${esc(v.date.replaceAll('-', '. '))}</span></a>`).join('');
+  $('films').innerHTML = CHURCH.sermons.filter(v => /^[\w-]{11}$/.test(v.id)).slice(0, 3).map(v => `<a data-v="${v.id}" data-t="${esc(v.title)}" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">${esc(v.title)}<span>${esc(v.date.replaceAll('-', '. '))}</span></a>`).join('');
   $('addr').textContent = CHURCH.address;
   $('yt').hidden = !/^https:\/\//.test(CHURCH.youtube);
   if (!$('yt').hidden) $('yt').href = CHURCH.youtube;
@@ -598,6 +616,30 @@ $('next').innerHTML = '소극장 중부<b>공연 일정 보기</b>';
   if (location.hash === '#seats') $('seats').scrollIntoView({ behavior: 'instant' });
 })();
 
+/* 설교: 새 창 대신 왼쪽 무대에서 재생. 닫거나 다른 메뉴로 가면 멈춤 */
+let film = null;
+const stopFilm = () => {
+  $('viewer').hidden = true; $('film').replaceChildren();
+  if (film) film.removeAttribute('aria-current');
+  film = null;
+};
+$('films').addEventListener('click', e => {
+  const a = e.target.closest('[data-v]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault(); stopFilm(); film = a; a.setAttribute('aria-current', 'true');
+  const f = document.createElement('iframe');
+  f.title = a.dataset.t + ' 설교 영상'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = `https://www.youtube.com/embed/${a.dataset.v}?autoplay=1&playsinline=1&rel=0`;
+  $('film').append(f); $('filmname').textContent = a.dataset.t; $('filmlink').href = a.href;
+  $('viewer').hidden = false; $('filmclose').focus({ preventScroll: true });
+  if (getComputedStyle(stage).position === 'relative') stage.scrollIntoView();
+});
+const closeFilm = () => { const a = film; stopFilm(); if (a) a.focus({ preventScroll: true }); };
+$('filmclose').onclick = closeFilm;
+addEventListener('keydown', e => { if (e.key === 'Escape' && film) closeFilm(); });
+$('filmlink').addEventListener('click', stopFilm);
+
 /* 객석: 소극장에서 들어갈 때만 열림 */
 const enter = () => { if (location.hash === '#seats' && $('seats').hidden) { $('seats').hidden = false; $('seats').scrollIntoView(); } };
 document.addEventListener('click', e => {
@@ -628,6 +670,7 @@ const sync = () => {
   if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) id = scenes.at(-1).id;
   if (id === current) return;
   current = stage.dataset.scene = id;
+  if (id !== 'church') stopFilm();
   segs.forEach(b => b.setAttribute('aria-pressed', false));
   const tab = id === 'seats' ? 'theater' : id;
   links.forEach(a => a.hash === '#' + tab ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));

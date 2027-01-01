@@ -93,10 +93,19 @@ function sermons_(info) {
     const xml = UrlFetchApp.fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch).getContentText();
     const atom = XmlService.getNamespace('http://www.w3.org/2005/Atom'), yt = XmlService.getNamespace('http://www.youtube.com/xml/schemas/2015');
     out = XmlService.parse(xml).getRootElement().getChildren('entry', atom).map(function (e) { return sermon_(e.getChildText('videoId', yt), e.getChildText('title', atom)); })
-      .filter(Boolean).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 3);
+      .filter(Boolean).sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+    out = playable_(out).slice(0, 3);
   } catch (e) { console.error(e); }
   cache.put(key, JSON.stringify(out), out.length ? 3600 : 600);
   return out;
+}
+// 유튜브에서 '퍼가기 허용'이 꺼진 영상은 홈페이지 안에서 재생되지 않으므로 뺍니다.
+function playable_(list) {
+  if (!list.length) return list;
+  const res = UrlFetchApp.fetchAll(list.map(function (v) {
+    return { url: 'https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + v.id), muteHttpExceptions: true };
+  }));
+  return list.filter(function (v, i) { const c = res[i].getResponseCode(); return c !== 401 && c !== 403; });
 }
 // '[주일 오전예배] 제목 2026-11-15 [구미중부교회 ...]' 에서 제목과 날짜만. 쇼츠는 이 모양이어도 # 이 붙어 있어 빠집니다.
 function sermon_(id, title) {
