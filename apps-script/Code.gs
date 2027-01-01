@@ -19,6 +19,7 @@ const TABS = {
   회원: ['가입 시각', '이름', '확인값(자동)']
 };
 const NEWS_KINDS = ['교회', '소극장', '갤러리'];
+const ADMINS = ['admin', '김상복'];               // 관리자 아이디. 비밀번호는 시트 '기본정보'에 적습니다
 const MAX_SEATS = 6;
 const ROW_NAMES = '가나다라마바사아자차카타파하';
 
@@ -55,11 +56,14 @@ function setup() {
     sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
     sh.setFrozenRows(1);
   });
-  // 관리자 로그인에 쓸 비밀번호 칸. 여섯 자 이상 적으면 켜지고, 비워 두면 관리자 로그인은 꺼져 있습니다.
+  // 관리자마다 비밀번호 칸을 하나씩 만듭니다. 여섯 자 이상 적으면 켜지고, 비워 두면 그 관리자는 로그인할 수 없습니다.
   const base = ss.getSheetByName('기본정보');
-  if (!rows_(ss, '기본정보').some(function (r) { return r[0].trim() === '관리자 비밀번호'; })) {
-    base.getRange(base.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([['관리자 비밀번호', '']]);
-  }
+  ADMINS.forEach(function (name) {
+    const key = adminKey_(name);
+    if (rows_(ss, '기본정보').some(function (r) { return r[0].trim() === key; })) return;
+    base.getRange(base.getLastRow() + 1, 1, 1, 2).setNumberFormat('@').setValues([[key, '']]);
+    SpreadsheetApp.flush();
+  });
   if (!props.getProperty('PIN_KEY')) props.setProperty('PIN_KEY', Utilities.getUuid() + Utilities.getUuid());
   Logger.log('유튜브에서 찾은 설교: ' + sermons_(info_(ss)).length + '개');
   Logger.log('내용을 고치는 시트: ' + ss.getUrl());
@@ -245,20 +249,26 @@ function member_(ss, p) {
   } finally { lock.releaseLock(); }
 }
 
-// 관리자: 시트 '기본정보'의 관리자 비밀번호. 다섯 번 틀리면 10분 동안 막습니다.
+function adminKey_(name) { return '관리자 비밀번호 (' + name + ')'; }
+
+// 관리자: 아이디와 시트 '기본정보'의 비밀번호. 다섯 번 틀리면 그 아이디를 10분 동안 막습니다.
 function admin_(ss, p) {
-  const row = rows_(ss, '기본정보').filter(function (r) { return r[0].trim() === '관리자 비밀번호'; })[0], real = row ? row[1].trim() : '';
-  if (real.length < 6) return { ok: false, error: '관리자 비밀번호가 아직 없습니다. 구글 시트 기본정보에 여섯 자 이상으로 적어 주세요.' };
+  const want = String(p.name || '').replace(/\s+/g, '').toLowerCase();
+  const name = ADMINS.filter(function (n) { return n.toLowerCase() === want; })[0];
+  const wrong = { ok: false, error: '아이디나 비밀번호가 맞지 않습니다.' };
+  if (!name) return wrong;
+  const row = rows_(ss, '기본정보').filter(function (r) { return r[0].trim() === adminKey_(name); })[0], real = row ? row[1].trim() : '';
+  if (real.length < 6) return { ok: false, error: '이 관리자의 비밀번호가 아직 없습니다. 구글 시트 기본정보에 여섯 자 이상으로 적어 주세요.' };
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
-    const cache = CacheService.getScriptCache(), miss = +cache.get('admin-miss') || 0;
+    const cache = CacheService.getScriptCache(), key = 'admin-miss-' + ADMINS.indexOf(name), miss = +cache.get(key) || 0;
     if (miss >= 5) return { ok: false, error: '여러 번 틀려서 잠시 막혔습니다. 10분 뒤에 다시 해 주세요.' };
-    if (String(p.password || '').trim() !== real) { cache.put('admin-miss', String(miss + 1), 600); return { ok: false, error: '관리자 비밀번호가 맞지 않습니다.' }; }
-    cache.remove('admin-miss');
+    if (String(p.password || '').trim() !== real) { cache.put(key, String(miss + 1), 600); return wrong; }
+    cache.remove(key);
     const token = Utilities.getUuid() + Utilities.getUuid();
-    cache.put('admin-' + token, '1', 21600);
-    return { ok: true, token: token };
+    cache.put('admin-' + token, name, 21600);
+    return { ok: true, token: token, name: name };
   } finally { lock.releaseLock(); }
 }
 
