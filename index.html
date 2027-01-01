@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="구미중부교회 · 소극장 중부">
-<meta property="og:description" content="주중에는 극장, 주일에는 예배당. 구미시 형곡로12길 6-22">
+<meta property="og:description" content="예배당과 소극장, 갤러리가 함께 있는 교회. 구미시 형곡로12길 6-22">
 <meta property="og:url" content="https://tem1004-eng.github.io/jungbu/">
 <meta property="og:image" content="https://tem1004-eng.github.io/jungbu/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -119,7 +119,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 장면 메뉴 */
 .cue{position:absolute;z-index:7;left:50%;bottom:20px;transform:translateX(-50%);display:flex;background:#fff;border-radius:99px;padding:5px;box-shadow:0 8px 24px #0004}
-/* 주중·주일 전환 */
+/* 첫 화면 무대 바꾸기 */
 .seg{display:inline-flex;width:max-content!important;max-width:100%;border:2px solid #fff;border-radius:99px;padding:4px}
 .seg button{min-height:46px;padding:4px clamp(14px,1.8vw,24px);border:0;border-radius:99px;background:none;font-weight:700}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
@@ -370,8 +370,8 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
 <main>
   <section class="scene" id="open">
     <h1>구미중부교회</h1>
-    <p class="lead">말씀이 삶이 되고, 삶이 아름다운 이야기가 되는 곳. 한 공간이 주중에는 극장으로, 주일에는 예배당으로 바뀝니다.</p>
-    <div class="seg" role="group" aria-label="무대 바꿔 보기"><button type="button" data-set="theater" aria-pressed="false">주중엔 극장</button><button type="button" data-set="church" aria-pressed="false">주일엔 예배당</button></div>
+    <p class="lead">말씀이 삶이 되고, 삶이 아름다운 이야기가 되는 곳. 예배당과 소극장, 갤러리가 함께 있습니다.</p>
+    <div class="seg" role="group" aria-label="무대 바꿔 보기"><button type="button" data-set="theater" aria-pressed="false">소극장</button><button type="button" data-set="church" aria-pressed="false">예배당</button><button type="button" data-set="gallery" aria-pressed="false">갤러리</button></div>
     <div class="row"><a class="btn full" href="#church">예배 안내</a><a class="btn" href="#theater">소극장 공연</a></div>
     <a class="next" id="next" href="#theater"></a>
   </section>
