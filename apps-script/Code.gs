@@ -10,6 +10,7 @@
 const TABS = {
   기본정보: ['항목', '값'],
   예배: ['이름', '시간', '장소'],
+  소식: ['구분', '내용'],
   지난무대: ['때', '내용'],
   공연: ['공개', '제목', '종류', '날짜', '시간', '관람 연령', '소개', '포스터 주소', '번호(자동)'],
   예약: ['접수 시각', '공연', '일시', '좌석', '이름', '연락처', '상태', '공연 번호']
@@ -26,6 +27,7 @@ function setup() {
   const seed = {
     기본정보: [['전화', '054-455-6124'], ['주소', '경북 구미시 형곡로12길 6-22'], ['소극장 전화', '0507-1366-6124'], ['유튜브 채널 주소', 'https://www.youtube.com/channel/UCISPlCAn4xBfXwFIUp2KXJQ'], ['갤러리 전시 안내', ''], ['객석 줄 수', '8'], ['한 줄 좌석 수', '8'], ['통로 위치(몇 번 좌석 뒤)', '4'], ['좌석 배치 확정', '아니오']],
     예배: [['주일 낮 예배', '오전 11시', ''], ['주일 말씀 예배', '오후 2시', ''], ['수요 저녁 예배', '오후 7시 30분', ''], ['금요 기도회', '오후 9시', ''], ['새벽 기도회', '매일 오전 5시', '']],
+    소식: [],
     지난무대: [['2026년 10월 15~16일', '연극 〈그녀들만 아는 공소시효〉'], ['2025년', '음악회 〈12월의 밤〉'], ['2025년 9월 20일', '소극장 중부, 갤러리 중부 개관']],
     공연: [['아니오', '공연 제목', '연극', '2027-02-20', '19:00', '누구나', '공연 소개 한두 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '', '']],
     예약: []
@@ -113,6 +115,12 @@ function sermon_(id, title) {
   return m && title.indexOf('#') < 0 ? { id: id, title: m[1], date: m[2] } : null;
 }
 
+// 첫 화면 소식. 구분은 교회, 소극장, 갤러리. 위에 적은 것부터 칸마다 다섯 개까지.
+function news_(ss) {
+  if (!ss.getSheetByName('소식')) return [];
+  return rows_(ss, '소식').map(function (r) { return [r[0].trim(), r[1].trim().slice(0, 80)]; }).filter(function (r) { return r[0] && r[1]; });
+}
+
 // 공개한 공연만. 번호가 없는 공연에는 번호를 만들어 적어 둡니다.
 function shows_(ss) {
   const sh = ss.getSheetByName('공연'), out = [];
@@ -146,7 +154,7 @@ function doGet() {
     const ss = book_(), info = info_(ss), shows = shows_(ss);
     shows.forEach(function (s) { s.taken = [].concat.apply([], taken_(ss, s.id).map(seatList_)); });
     const worship = rows_(ss, '예배').filter(function (r) { return r[0].trim(); }).map(function (r) { return r.slice(0, 3); });
-    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 2); }), sermons: sermons_(info) });
+    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 2); }), sermons: sermons_(info), news: news_(ss) });
   } catch (e) { console.error(e); return json_({ ok: false, error: '내용을 불러오지 못했습니다.' }); }
 }
 
