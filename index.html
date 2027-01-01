@@ -255,6 +255,21 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   .scene>*{max-width:none}
   .past li{grid-template-columns:1fr}
   .roll li{letter-spacing:-.03em}
+  /* 휴대폰 첫 화면: 위쪽 막이 붉으니 아래는 밝게. 소식 칸은 각 장면의 색 */
+  body{background:#fff6e0}
+  #open{background:#fff6e0;color:var(--ink)}
+  #open h1{color:var(--red)}
+  #open .btn{border-color:var(--ink);color:var(--ink)}
+  #open .btn.full{background:var(--red);border-color:var(--red);color:#fff}
+  #open .seg{border-color:var(--ink)}
+  #open .seg button{color:var(--ink)}
+  #open .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+  .news section{background:var(--sun);color:var(--ink)}
+  .news section:nth-child(2){background:var(--night);color:#fff}
+  .news section:nth-child(3){background:var(--rose)}
+  .news h3 a{border-bottom-color:currentColor}
+  .roll li{border-bottom-color:#2a141033}.news section:nth-child(2) li{border-bottom-color:#fff4}
+  .news button{color:var(--ink)}
   .news{--h:92px;gap:6px}.news section{padding:12px 9px 6px;border-radius:12px}.news h3{font-size:clamp(15px,4.3vw,20px)}.roll li{font-size:14px;line-height:1.4}
   #church{padding-top:20px;gap:12px}#church .pane{gap:10px}#church .lead{font-size:16px;line-height:1.45;margin-top:6px!important}#church .wide{display:none}
   .times li{padding:3px 0;font-size:16px}.films{margin-top:6px!important}
