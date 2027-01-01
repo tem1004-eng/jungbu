@@ -112,14 +112,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scene>*{max-width:640px;width:100%}
 #open{--gap:26px;--og:26px;--arch:clamp(150px,32vh,340px);background:var(--paper);color:var(--ink);gap:var(--og)}
 #church{background:var(--paper)}
-#theater{background:#12181c;color:#fff;gap:30px;justify-content:flex-start}
-#theater h3{font-size:23px;padding-bottom:10px;border-bottom:1px solid #fff9}
+#theater{background:#180c12;color:#fff;gap:30px;justify-content:flex-start}
+#theater h3{font:700 22px/1.3 "Nanum Myeongjo",AppleMyungjo,Batang,serif;color:#f3dfb8;padding-bottom:10px;border-bottom:1px solid #c8a25a99}
 #theater .lead{font-size:17px;max-width:36em}
 #theater .btn{border-radius:0;border-width:1px}
-#theater .guide{grid-template-columns:7em minmax(0,1fr)}#theater .guide dt,#theater .guide dd{border-color:#fff3}
-#theater .past{margin:0;border:0}#theater .past li{border-color:#fff3}
+#theater .guide{grid-template-columns:7em minmax(0,1fr)}#theater .guide dt,#theater .guide dd{border-color:#c8a25a4d}
+#theater .past{margin:0;border:0}#theater .past li{border-color:#c8a25a4d}
+/* 페이지 배경 그림: 위(조명)와 아래(객석, 전시장 바닥) */
+#theater,#gallery{position:relative;isolation:isolate;overflow:hidden;padding-top:max(17%,84px)}
+#theater::before,#gallery::before,#theater::after,#gallery::after{content:"";position:absolute;z-index:-1;left:0;right:0;background:center/100% auto no-repeat}
+#theater::before,#gallery::before{top:0;aspect-ratio:2/3;background-position:top;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+#theater::after,#gallery::after{bottom:0;background-position:bottom}
+#theater::before{background-image:url(img/bg-theater.webp)}#theater::after{background-image:url(img/bg-seats.webp);aspect-ratio:800/760;-webkit-mask:linear-gradient(transparent,#000 30%);mask:linear-gradient(transparent,#000 30%)}
+#gallery::before{background-image:url(img/bg-gallery.webp);opacity:.72}#gallery::after{background-image:url(img/bg-floor.webp);aspect-ratio:800/900;-webkit-mask:linear-gradient(transparent,#000 12%);mask:linear-gradient(transparent,#000 12%)}
+#theater{padding-bottom:78%}#gallery{padding-bottom:114%}
+.ink{max-width:min(100%,430px)}.ink.way{max-width:min(82%,330px)}.ink img{display:block;width:100%;height:auto}
 #seats{background:var(--rose)}
-#gallery{background:#f4f1ec;gap:30px;justify-content:flex-start}
+#gallery{background:#efe8db;gap:30px;justify-content:flex-start}
 #gallery h2,#gallery h3,.show b,.wall:not(.dark) b{font-family:"Nanum Myeongjo",AppleMyungjo,Batang,serif;font-weight:800;letter-spacing:-.02em}
 #gallery h2{font-size:clamp(34px,3.6vw,54px)}
 #gallery h3{font-size:22px;padding-bottom:10px;border-bottom:1px solid var(--ink)}
@@ -153,6 +162,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 무대 장치 */
 .world{position:absolute;inset:0;transform-origin:50% 62%;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.set.s-way{object-fit:cover;object-position:50% 62%}
 .set{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
 [data-scene=open] .s-open,[data-scene=church] .s-worship,[data-scene=theater] .s-play,[data-scene=seats] .s-play,[data-scene=gallery] .s-gallery,[data-scene=way] .s-way{opacity:1}
 [data-scene=seats] .world{transform:scale(var(--vs,1))}
@@ -251,7 +261,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin:0}
 .facts dt{font-weight:700}.facts dd{margin:0}
 #way{gap:20px}.where{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}.where button{border:0;background:none;min-height:44px;padding:0;color:var(--wine);text-decoration:underline;text-underline-offset:4px}
-.map{display:block;width:100%;height:clamp(240px,38vh,420px);border:0;background:#e9e1d0;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
+.map{display:block;width:100%;height:clamp(320px,56vh,560px);border:0;background:#e9e1d0;border-top:1px solid var(--gold);border-bottom:1px solid var(--gold)}
 #way .facts{gap:0;border-top:1px solid #c8a25a80}#way .facts>*{padding:8px 0;border-bottom:1px solid #c8a25a4d}#way .facts dt{font-weight:500;color:var(--wine);padding-right:28px}
 .note{font-size:15px}
 /* 첫 화면: 공연 안내지처럼 */
@@ -279,7 +289,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .times b{font-weight:700}
 #church{gap:18px;justify-content:flex-start}#church h3{font-size:22px}#church .lead{font-size:17px}
 .intro{display:grid;gap:14px}.motto small{margin-left:8px;font-size:14px;color:#7a675b;white-space:nowrap}
-#church h2,#church h3,#way h2{font-family:"Nanum Myeongjo",AppleMyungjo,Batang,serif;font-weight:700;letter-spacing:-.03em;color:var(--wine)}#church h2{max-width:min(100%,400px);margin-left:-3px}#church h2 img{display:block;width:100%;height:auto}#way h2{font-size:clamp(36px,3.6vw,54px)}
+#church h2,#church h3,#way h2,#way h3{font-family:"Nanum Myeongjo",AppleMyungjo,Batang,serif;font-weight:700;letter-spacing:-.03em;color:var(--wine)}#church h2{max-width:min(100%,400px);margin-left:-3px}#church h2 img{display:block;width:100%;height:auto}#way h2{font-size:clamp(36px,3.6vw,54px)}
 .tabs{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;border-bottom:1px solid #c8a25a80}
 .tabs button{position:relative;min-height:52px;padding:4px 2px;border:0;background:none;color:#6d5a4e;font:400 20px/1.2 "Nanum Myeongjo",AppleMyungjo,Batang,serif;letter-spacing:-.03em;white-space:nowrap;cursor:pointer;transition:color .3s}
 .tabs button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--wine);transform:scaleX(0);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
@@ -300,13 +310,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 공연: 입장권 모양 */
 .shows{display:grid;gap:16px}
-.prod{display:grid;gap:10px;border-top:1px solid;padding-top:20px;align-content:start}
+.prod{display:grid;gap:10px;border-top:1px solid #c8a25a99;padding-top:20px;align-content:start}
 .prod.pic{grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:start}
 .prod .in{display:grid;gap:10px;justify-items:start}
 .prod .poster{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
 .prod .poster img{display:block;width:100%;height:auto;box-shadow:0 14px 30px #0008}
 .prod em{font-style:normal;font-weight:700;color:var(--sun)}
-.prod h4{margin:0;font:400 clamp(30px,3.2vw,46px)/1.15 "Black Han Sans","Malgun Gothic",sans-serif;text-wrap:balance}
+.prod h4{margin:0;font:800 clamp(25px,2.5vw,36px)/1.3 "Nanum Myeongjo",AppleMyungjo,Batang,serif;letter-spacing:-.02em;text-wrap:balance}
 .prod p{margin:0}
 .bill{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 18px;margin:0;font-size:16px}.bill dt{font-weight:700}.bill dd{margin:0}
 .dates{display:grid;gap:8px;width:100%;margin-top:4px}
@@ -349,7 +359,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   .wall{padding:34px 16px 0;gap:8px;bottom:var(--cue)}
   .card{margin:0 -16px;padding:6px 8px 6px 16px;align-items:center;gap:8px}.card b{font-size:16px}.card span{font-size:13px;line-height:1.35}#w-text{display:none}
   .ctl button{padding:0 6px;font-size:14px}
-  #gallery{gap:24px}.works{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #theater,#gallery{padding-top:max(19%,64px)}.ink{max-width:min(92%,360px)}#gallery{gap:24px}.works{grid-template-columns:repeat(2,minmax(0,1fr))}
   .show article.pic{grid-template-columns:minmax(0,120px) minmax(0,1fr);gap:16px}
   .heads{height:36%}
   .cue{left:0;right:0;bottom:0;transform:none;border-radius:0;height:var(--cue);padding:4px max(6px,env(safe-area-inset-left));justify-content:center;box-shadow:0 2px 0 #2a141022}
@@ -517,28 +527,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
     </svg>
 
     <!-- 오시는 길: 불 켜진 교회 -->
-    <svg class="set s-way" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="y1" x2="0" y2="1"><stop stop-color="#6db8d6"/><stop offset="1" stop-color="#e9f6f3"/></linearGradient>
-        <linearGradient id="y2" x2="0" y2="1"><stop stop-color="#fff3c4"/><stop offset="1" stop-color="#ffc65a"/></linearGradient>
-      </defs>
-      <path fill="url(#y1)" d="M0 0h1000v900H0z"/>
-      <path fill="#a8d3da" d="M0 520Q160 330 300 420 420 250 560 380 720 270 1000 500v200H0z"/>
-      <path fill="#79b5b0" d="M0 590q220-120 440-40 260-110 560 30v130H0z"/>
-      <path fill="#d9c7a6" d="M0 690h1000v210H0z"/><path fill="#f3e6c8" d="M438 690h124l150 210H288z"/>
-      <path fill="#8b7a5c" opacity=".45" d="M300 690h440l150 40H400z"/>
-      <path fill="#fff" d="M300 440h400v256H300z"/><path fill="#dbe3e2" d="M600 440h100v256H600z"/>
-      <path fill="#7d0a1e" d="M276 448 500 290l224 158z"/><path fill="#b3122d" d="M276 448 500 290v158z"/>
-      <path fill="#fff" d="M446 240h108v130H446z"/><path fill="#dbe3e2" d="M514 240h40v130h-40z"/>
-      <path fill="#b3122d" d="M434 244l66-62 66 62z"/><path fill="#3b1c14" d="M495 112h10v26h22v10h-22v40h-10v-40h-22v-10h22z"/>
-      <path fill="#3b1c14" d="M478 346v-46q0-24 22-26 22 2 22 26v46z"/>
-      <rect x="392" y="456" width="216" height="46" rx="6" fill="#2a1410"/><text x="500" y="489" text-anchor="middle" font-size="29" fill="#fff" font-family="'Black Han Sans','Malgun Gothic',sans-serif">구미중부교회</text>
-      <path fill="#3b1c14" d="M438 696V590q0-58 62-64 62 6 62 64v106z"/><path fill="url(#y2)" d="M448 696V592q0-48 52-54 52 6 52 54v104z"/>
-      <path fill="#ffd98a" opacity=".65" d="M448 696h104l60 110H388z"/>
-      <path fill="#b3122d" d="M420 530 448 560v136h-28zM580 530l-28 30v136h28z"/>
-      <g fill="#ffd05f"><path d="M330 640v-70q0-26 26-30 26 4 26 30v70zM618 640v-70q0-26 26-30 26 4 26 30v70z"/></g><path stroke="#3b1c14" stroke-width="5" d="M356 540v100M330 588h52M644 540v100M618 588h52"/>
-      <path fill="#6e3a22" d="M232 610h16v100h-16zM772 610h16v100h-16z"/><circle cx="240" cy="576" r="58" fill="#4f9a6a"/><path fill="#397a52" d="M278 532a58 58 0 1 1-80 84 72 72 0 0 0 80-84z"/><circle cx="780" cy="576" r="58" fill="#4f9a6a"/><path fill="#397a52" d="M818 532a58 58 0 1 1-80 84 72 72 0 0 0 80-84z"/>
-    </svg>
+    <img class="set s-way" id="set-way" alt="" width="1200" height="1080">
   </div>
 
   <svg class="heads" id="heads" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
@@ -597,7 +586,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   </section>
 
   <section class="scene" id="theater">
-    <h2>소극장 중부</h2>
+    <h2 class="ink"><img src="img/title-theater.webp" width="1100" height="306" alt="소극장 중부"></h2>
     <p class="lead">교회 안에 있는 60석 이상의 공연장입니다. 의자까지 모두 옮길 수 있어 연극과 음악회, 발표회에 맞춰 무대를 바꿉니다.</p>
     <div class="shows" id="shows"></div>
     <div><h3>예매 안내</h3>
@@ -627,7 +616,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   </section>
 
   <section class="scene" id="gallery">
-    <h2>갤러리 중부</h2>
+    <h2 class="ink"><img src="img/title-gallery.webp" width="1100" height="301" alt="갤러리 중부"></h2>
     <p class="lead">교회 1층의 전시 공간입니다. 중견 작가들의 작품을 걸고, 누구나 들러 차 한 잔과 함께 볼 수 있게 열어 둡니다.</p>
     <div class="show" id="exhibit"></div>
     <div id="works-box" hidden><h3>전시 작품</h3><div class="works" id="works"></div></div>
@@ -638,11 +627,12 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   </section>
 
   <section class="scene" id="way">
-    <h2>오시는 길</h2>
+    <h2 class="ink way"><img src="img/title-way.webp" width="1100" height="407" alt="오시는 길"></h2>
     <div class="where"><p class="addr" id="addr"></p><button id="copyaddr" type="button">주소 복사</button></div>
+    <dl class="facts"><dt>주차</dt><dd>교회 주변에 주차 공간이 있습니다.</dd><dt>층별 안내</dt><dd>1층 갤러리 중부, 2층 소극장 중부</dd><dt>처음 오시면</dt><dd>주일 예배 때 안내위원이 도와드립니다.</dd><dt>교회 전화</dt><dd><a class="telno"></a></dd><dt>소극장 전화</dt><dd><a class="ttelno"></a></dd></dl>
+    <h3>지도</h3>
     <iframe class="map" id="map" title="구미중부교회 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
     <div class="row" id="maps"></div>
-    <dl class="facts"><dt>주차</dt><dd>교회 주변에 주차 공간이 있습니다.</dd><dt>층별 안내</dt><dd>1층 갤러리 중부, 2층 소극장 중부</dd><dt>처음 오시면</dt><dd>주일 예배 때 안내위원이 도와드립니다.</dd><dt>교회 전화</dt><dd><a class="telno"></a></dd><dt>소극장 전화</dt><dd><a class="ttelno"></a></dd></dl>
     <footer>구미중부교회 · 소극장 중부 · 갤러리 중부</footer>
   </section>
 </main>
@@ -1105,6 +1095,7 @@ const sync = () => {
   if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) id = scenes.at(-1).id;
   if (id === current) return;
   current = stage.dataset.scene = id;
+  if (!$('set-way').src && id !== 'open') $('set-way').src = 'img/way.webp';
   if (id === 'seats') clearStage();
   segs.forEach(b => b.setAttribute('aria-pressed', false)); drawDesk();
   const tab = id === 'seats' ? 'theater' : id;
