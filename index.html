@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>구미중부교회와 소극장</title>
+<meta name="description" content="구미시 형곡동 구미중부교회 홈페이지입니다. 예배 안내와 교회 소극장 공연, 객석 미리보기, 오시는 길을 볼 수 있습니다. 형곡로12길 6-22, 054-455-6124.">
+<meta name="theme-color" content="#b3122d">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://tem1004-eng.github.io/jungbu/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="구미중부교회와 소극장">
+<meta property="og:description" content="예배당과 소극장이 함께 있는 교회. 구미시 형곡로12길 6-22">
+<meta property="og:url" content="https://tem1004-eng.github.io/jungbu/">
+<meta property="og:image" content="https://tem1004-eng.github.io/jungbu/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Church","name":"구미중부교회","url":"https://tem1004-eng.github.io/jungbu/","telephone":"+82-54-455-6124","address":{"@type":"PostalAddress","streetAddress":"형곡로12길 6-22","addressLocality":"구미시","addressRegion":"경상북도","addressCountry":"KR"}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+
+<script>
+/* ============================================================
+   평소 내용은 구글 시트에서 고칩니다 (apps-script/Code.gs 참고).
+   아래 값은 시트에 연결되지 않을 때만 대신 쓰입니다.
+   ============================================================ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbynps_dN5MWGWK72B-c5dN8jQztoyW0nYil6xdBDqJ89YaH3mdBQIGr-NiCdXY_VbrPpA/exec';
+
+const CHURCH = {
+  phone: '054-455-6124',
+  address: '경북 구미시 형곡로12길 6-22',
+  youtube: '',                       // 예배 영상 주소
+  // 예배: [이름, 시간, 장소]   예) ['주일 낮 예배', '주일 오전 11:00', '본당']
+  worship: [
+    ['주일 낮 예배', '', ''],
+    ['주일 오후 예배', '', ''],
+    ['수요 예배', '', ''],
+    ['새벽 기도회', '', '']
+  ]
+};
+
+const THEATER = {
+  name: '구미중부교회 소극장',
+  // 객석: 줄 수, 한 줄 좌석 수, 가운데 통로가 몇 번 좌석 뒤에 있는지
+  rows: 6, cols: 8, aisle: 4,
+  seatsAreExample: true,             // 실제 배치로 바꾼 뒤 false
+  // 공연: 날짜가 지나면 자동으로 '지난 공연'으로 내려갑니다.
+  // art: chair | sun | star (포스터 그림),  poster: 실제 포스터 이미지 파일 이름
+  shows: [
+    { title: '빈 의자', kind: '연극', date: '2027-02-20', time: '19:00', age: '초등학생 이상', text: '돌아오지 않는 한 사람을 위해 저녁마다 의자를 내놓는 집의 이야기.', art: 'chair', poster: '', example: true },
+    { title: '부활의 아침', kind: '음악극', date: '2027-03-27', time: '17:00', age: '누구나', text: '새벽길을 달려간 여인들의 눈으로 다시 보는 부활 이야기.', art: 'sun', poster: '', example: true },
+    { title: '작은 별의 밤', kind: '가족 인형극', date: '2027-05-05', time: '14:00', age: '36개월 이상', text: '가장 작은 별이 길잡이가 되기까지, 아이와 함께 보는 인형극.', art: 'star', poster: '', example: true }
+  ]
+};
+</script>
+
+<style>
+:root{--red:#b3122d;--deep:#7d0a1e;--sun:#ffd75e;--night:#0b3b46;--rose:#f7cdd2;--sky:#cfe9f2;--ink:#2a1410;--coral:#ff8a6b;--cue:52px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--red);color:var(--ink);color-scheme:light;font:17px/1.65 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(46px,6.2vw,92px)}
+h2{font-size:clamp(34px,4vw,56px)}
+h3{font-size:27px}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;z-index:20;background:#fff;color:var(--ink);padding:12px}.skip:focus{left:0}
+
+/* 화면: 왼쪽은 계속 남는 무대, 오른쪽은 장면 */
+.house{display:grid;grid-template-columns:minmax(0,54fr) minmax(0,46fr)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--deep);z-index:5}
+.scene{min-height:100vh;min-height:100svh;padding:clamp(40px,8vh,96px) clamp(22px,4.4vw,76px);display:flex;flex-direction:column;justify-content:center;gap:26px}
+.scene>*{max-width:640px;width:100%}
+#open{background:var(--red);color:#fff}
+#worship{background:var(--sun)}
+#theater{background:var(--night);color:#fff}
+#seats{background:var(--rose)}
+#way{background:var(--sky)}
+
+/* 무대 장치 */
+.world{position:absolute;inset:0;transform-origin:50% 62%;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.set{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
+[data-scene=open] .s-open,[data-scene=worship] .s-worship,[data-scene=theater] .s-play,[data-scene=seats] .s-play,[data-scene=way] .s-way{opacity:1}
+[data-scene=seats] .world{transform:scale(var(--vs,1))}
+.s-play g{transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+[data-scene=seats] .far{transform:translateX(calc(var(--vx,0)*26px))}
+[data-scene=seats] .mid{transform:translateX(calc(var(--vx,0)*60px))}
+[data-scene=seats] .near{transform:translateX(calc(var(--vx,0)*96px))}
+.curtain{position:absolute;top:0;bottom:0;width:53%;z-index:2;background:linear-gradient(#0000 60%,#4a041099),repeating-linear-gradient(90deg,#8d0c23 0 10px,#b3122d 24px,#d42a45 36px,#b3122d 46px,#8d0c23 60px);transition:transform 1.3s cubic-bezier(.5,0,.2,1)}
+.curtain.l{left:0;transform:translateX(var(--o,-82%));box-shadow:12px 0 26px #0005}
+.curtain.r{right:0;transform:translateX(calc(var(--o,-82%)*-1));box-shadow:-12px 0 26px #0005}
+[data-scene=open]{--o:-68%}
+.shut{--o:0%!important}
+.valance{position:absolute;inset:0 0 auto;height:13%;z-index:3;width:100%;filter:none}
+.heads{position:absolute;left:-10%;right:-10%;bottom:0;width:120%;height:46%;z-index:4;opacity:0;transition:opacity .6s;pointer-events:none}
+[data-scene=seats] .heads{opacity:1}
+.heads g{transition:transform .7s,opacity .5s}
+.view{position:absolute;z-index:6;left:50%;top:16%;transform:translateX(-50%);background:#fff;color:var(--ink);padding:7px 16px;border-radius:99px;font-weight:700;font-size:15px;white-space:nowrap;opacity:0;transition:opacity .4s}
+[data-scene=seats] .view{opacity:1}
+
+/* 장면 메뉴 */
+.cue{position:absolute;z-index:7;left:50%;bottom:20px;transform:translateX(-50%);display:flex;background:#fff;border-radius:99px;padding:5px;box-shadow:0 8px 24px #0004}
+.cue a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:99px;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;color:var(--ink)}
+.cue a[aria-current]{background:var(--red);color:#fff}
+
+/* 공통 조각 */
+.lead{font-size:clamp(18px,1.5vw,22px);line-height:1.6}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-grid;place-items:center;min-height:50px;padding:8px 22px;border-radius:99px;border:2px solid currentColor;background:none;font-weight:700;text-decoration:none}
+.btn.full{background:var(--ink);border-color:var(--ink);color:#fff}
+#open .btn.full,#theater .btn.full{background:#fff;border-color:#fff;color:var(--ink)}
+.btn:hover{text-decoration:underline;text-underline-offset:4px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin:0}
+.facts dt{font-weight:700}.facts dd{margin:0}
+.note{font-size:15px}
+.next{display:block;text-decoration:none;background:var(--deep);border-radius:16px;padding:18px 22px}
+.next b{display:block;font:400 27px/1.25 "Black Han Sans","Malgun Gothic",sans-serif}
+
+.times{list-style:none;margin:0;padding:0;border-top:3px solid}
+.times li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 20px;padding:15px 0;border-bottom:1px solid #2a141055}
+.times b{font:400 25px/1.2 "Black Han Sans","Malgun Gothic",sans-serif}
+
+/* 공연: 입장권 모양 */
+.shows{display:grid;gap:16px}
+.ticket{display:grid;grid-template-columns:132px minmax(0,1fr);background:#fff;color:var(--ink);border-radius:14px;overflow:hidden}
+.ticket .art{position:relative;min-height:196px;border-right:3px dashed var(--night)}
+.ticket .art>*{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ticket .in{padding:18px 20px;display:grid;gap:5px;align-content:center;justify-items:start}
+.ticket time{font-weight:700;color:var(--red)}
+.ticket p{font-size:16px;line-height:1.5}
+.ticket .btn{min-height:44px;padding:4px 18px;font-size:15px;margin-top:6px}
+.ex{font-size:13px;font-weight:700;border:1.5px solid;border-radius:5px;padding:0 6px;margin-left:8px;color:var(--ink);white-space:nowrap}
+.past{margin:0;padding-left:1.2em}
+.empty{border:2px dashed #fff9;border-radius:14px;padding:30px 24px}
+
+/* 객석 */
+label{font-weight:700;display:grid;gap:6px}
+select,input{font:inherit;font-size:17px;width:100%;min-height:50px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);padding:6px 12px}
+.plan{display:grid;gap:7px}
+.front{background:var(--red);color:#fff;text-align:center;font-weight:700;font-size:15px;border-radius:6px 6px 50% 50%/6px 6px 22px 22px;padding:5px 0 9px;margin-bottom:8px}
+.line{display:grid;gap:6px;align-items:center}
+.line span{font-weight:700;font-size:15px}
+.seat{height:44px;padding:0;border:0;border-radius:11px 11px 5px 5px;background:#fff;box-shadow:inset 0 -7px #e39aa5;font-weight:700;font-size:15px}
+.seat:hover{background:#ffeef0}
+.seat[aria-pressed=true]{background:var(--red);color:#fff;box-shadow:inset 0 -7px var(--deep)}
+.seat:disabled{background:#d9a3ab;box-shadow:none;color:#5c2a33;cursor:not-allowed;text-decoration:line-through}
+.scene-form{display:grid;gap:18px}.scene-form p:empty{display:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px}
+.agree input{width:24px;min-height:24px;height:24px;flex:none;margin:0;accent-color:var(--red)}
+button[aria-busy=true]{opacity:.6}
+.pick{font-weight:700;min-height:1.65em}
+
+.addr{font:400 clamp(25px,2.5vw,36px)/1.3 "Black Han Sans","Malgun Gothic",sans-serif}
+footer{font-size:15px;border-top:2px solid;padding-top:16px}
+
+@media(max-width:1180px) and (min-width:821px){.cue a{padding:0 10px;font-size:14px}}
+@media(max-width:820px){
+  :root{--sh:min(40svh,92vw)}
+  html{scroll-padding-top:calc(var(--sh) + var(--cue))}
+  .house{display:block}
+  .stage{height:calc(var(--sh) + var(--cue));border-bottom:0}
+  .world,.curtain,.heads{bottom:var(--cue)}
+  .heads{height:36%}
+  .cue{left:0;right:0;bottom:0;transform:none;border-radius:0;height:var(--cue);padding:4px max(6px,env(safe-area-inset-left));justify-content:center;box-shadow:0 2px 0 #2a141022}
+  .cue a{padding:0 clamp(9px,3.2vw,18px)}
+  .scene{min-height:60svh;padding:34px 20px 52px;justify-content:flex-start;gap:22px}
+  .scene>*{max-width:none}
+  .ticket{grid-template-columns:96px minmax(0,1fr)}
+  .ticket .in{padding:16px}
+  #way{min-height:calc(100svh - var(--sh) - var(--cue))}
+}
+@media(min-width:560px) and (max-width:820px){.heads{height:26%}}
+@media(max-height:560px) and (max-width:820px){.stage{position:relative}html{scroll-padding-top:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#open">본문으로 건너뛰기</a>
+<div class="house">
+
+<header class="stage" id="stage" data-scene="open">
+  <div class="world" aria-hidden="true">
+
+    <!-- 여는 장면: 의자 하나, 십자 창살로 드는 빛 -->
+    <svg class="set s-open" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="g1" x2="0" y2="1"><stop stop-color="#5b0a24"/><stop offset="1" stop-color="#a3203a"/></linearGradient>
+        <linearGradient id="g2" x2=".3" y2="1"><stop stop-color="#fff3c4"/><stop offset="1" stop-color="#ffc65a"/></linearGradient>
+        <linearGradient id="g3" x2="0" y2="1"><stop stop-color="#c9713f"/><stop offset="1" stop-color="#7c3424"/></linearGradient>
+      </defs>
+      <path fill="url(#g1)" d="M0 0h1000v660H0z"/><path fill="url(#g3)" d="M0 660h1000v240H0z"/>
+      <path stroke="#6b2a1d" stroke-width="3" opacity=".5" d="M0 712h1000M0 780h1000M420 660 330 900M580 660l90 240M260 660 60 900M740 660l200 240"/>
+      <path fill="#ffdf8a" opacity=".13" d="M60 0h130l520 660H340z"/>
+      <!-- 벽에 비친 창문 빛 -->
+      <g fill="url(#g2)"><path d="M375 300q0-98 108-122v152H375zM517 176q108 20 108 122v32H517zM375 364h108v226H375zM517 364h108v226H517z"/></g>
+      <path fill="#ffcf70" opacity=".45" d="M360 690h290l80 120H330z"/>
+      <!-- 의자 -->
+      <path fill="#4e1a18" opacity=".55" d="M470 790l190 0 120 36H560z"/>
+      <path fill="#2a1410" d="M448 520h16l8 268h-16zM566 520h16l10 268h-16z"/>
+      <path fill="#57271c" d="M452 530h124v22H453zM454 574h124v20H455z"/>
+      <path fill="#8a4630" d="M440 668h158l22 34H426z"/><path fill="#4b2018" d="M426 702h194v14H426z"/>
+      <path fill="#2a1410" d="M430 716h16l-4 106h-14zM602 716h16l6 106h-14z"/>
+      <path fill="#ffdf8a" d="M440 668h158l3 5H437zM452 530h124v5H452z"/>
+    </svg>
+
+    <!-- 예배 -->
+    <svg class="set s-worship" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="w1" x2="0" y2="1"><stop stop-color="#f4a63a"/><stop offset="1" stop-color="#ffe08a"/></linearGradient>
+        <linearGradient id="w2" x2="0" y2="1"><stop stop-color="#7cc4dc"/><stop offset="1" stop-color="#fdf3cf"/></linearGradient>
+      </defs>
+      <path fill="url(#w1)" d="M0 0h1000v680H0z"/>
+      <path fill="#fff6d0" opacity=".38" d="M500 330 0 60v150zM500 330 150 0h130zM500 330 430 0h140zM500 330 720 0h130zM500 330l500-270v150zM500 330 0 380v130zM500 330l500 50v130z"/>
+      <path fill="#d98a2b" d="M0 680h1000v220H0z"/><path fill="#b96a1f" d="M0 680h1000v14H0z"/>
+      <path fill="#c77d2a" d="M330 680V370q0-170 170-200 170 30 170 200v310z"/>
+      <path fill="url(#w2)" d="M350 680V374q0-150 150-180 150 30 150 180v306z"/>
+      <path fill="#8fb96a" d="M350 610q80-50 160-14 70-44 140 0v84H350z"/>
+      <path fill="#5f9458" d="M350 646q90-44 170-8 70-30 130 6v36H350z"/>
+      <path fill="#3b1c14" d="M486 250h28v92h74v28h-74v290h-28V370h-74v-28h74z"/><path fill="#8d5136" d="M486 250h7v92h-7zM412 342h74v7h-74zM486 370h7v290h-7zM514 342h74v6h-74z"/>
+      <path fill="#a75b1a" opacity=".6" d="M420 826h240l90 30H480z"/>
+      <path fill="#7a3a22" d="M418 660h164l-18 172H436z"/><path fill="#5a2818" d="M500 660h82l-18 172h-64z"/>
+      <path fill="#96502f" d="M398 634h204l-10 30H408z"/>
+      <path fill="#fff" d="M426 632q40-26 74-4 34-22 74 4l-4-28q-38-18-70 4-32-22-70-4z"/><path stroke="#d9c9a8" stroke-width="3" fill="none" d="M500 608v20"/>
+      <g id="pot"><path fill="#b3122d" d="M282 760h80l-12 74h-56z"/><path fill="#7d0a1e" d="M322 760h40l-12 74h-28z"/><path fill="#4f8a4c" d="M322 762q-70-40-64-110 56 20 64 84 4-76 54-100 18 78-54 126z"/><circle cx="262" cy="648" r="20" fill="#fff"/><circle cx="318" cy="662" r="23" fill="#ff8a6b"/><circle cx="376" cy="636" r="20" fill="#fff"/></g>
+      <use href="#pot" x="356"/>
+    </svg>
+
+    <!-- 공연: 줄에 매단 달과 구름, 나무판 집, 배우 둘 -->
+    <svg class="set s-play" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="p1" x2="0" y2="1"><stop stop-color="#0a2f45"/><stop offset="1" stop-color="#2d8a8c"/></linearGradient>
+        <linearGradient id="p2" x2="0" y2="1"><stop stop-color="#b5623c"/><stop offset="1" stop-color="#6e2f23"/></linearGradient>
+      </defs>
+      <path fill="url(#p1)" d="M-200 0h1400v660H-200z"/>
+      <path fill="url(#p2)" d="M-200 650h1400v250H-200z"/>
+      <path stroke="#59251c" stroke-width="3" opacity=".5" d="M-200 704h1400M-200 776h1400"/>
+      <g class="far">
+        <g fill="#fff"><circle cx="300" cy="250" r="5"/><circle cx="380" cy="180" r="4"/><circle cx="450" cy="300" r="4"/><circle cx="720" cy="330" r="5"/><circle cx="560" cy="200" r="4"/><circle cx="230" cy="360" r="4"/><circle cx="790" cy="210" r="4"/></g>
+        <path fill="#1d6a74" d="M-200 560q200-130 380-50 160-120 340-20 180-100 330 10 180-60 350 40v110H-200z"/>
+      </g>
+      <g class="mid">
+        <path stroke="#dbe9e6" stroke-width="2" d="M610 0v190M660 0v190M330 0v300M420 0v300"/>
+        <circle cx="635" cy="250" r="72" fill="#ffd75e"/><path fill="#f0b53c" d="M680 194a72 72 0 1 1-90 112 84 84 0 0 0 90-112z"/>
+        <path fill="#e8f4f1" d="M300 350q-4-40 38-42 16-36 56-22 38-8 44 28 32 4 26 36z"/><path fill="#a9cfcd" d="M300 350q-2-14 4-22 80 14 158-4 6 12 2 26z"/>
+        <!-- 집 -->
+        <path fill="#2a1410" opacity=".35" d="M250 690h270l70 34H300z"/>
+        <path fill="#ff8a6b" d="M262 470h200v226H262z"/><path fill="#d9603f" d="M400 470h62v226h-62z"/>
+        <path fill="#7d0a1e" d="M236 480 362 372l126 108z"/><path fill="#b3122d" d="M236 480 362 372v108z"/>
+        <path fill="#ffe08a" d="M290 510h60v60h-60z"/><path stroke="#7d0a1e" stroke-width="6" d="M320 510v60M290 540h60"/>
+        <path fill="#5a1c16" d="M378 560h58v136h-58z"/><circle cx="390" cy="630" r="5" fill="#ffd75e"/>
+        <!-- 나무 -->
+        <path fill="#2a1410" opacity=".35" d="M700 690h90l60 28H730z"/>
+        <path fill="#6e3a22" d="M728 560h24v136h-24z"/><circle cx="740" cy="510" r="74" fill="#3f9a6d"/><path fill="#2c7453" d="M790 456a74 74 0 1 1-104 104 90 90 0 0 0 104-104z"/>
+      </g>
+      <g class="near">
+        <ellipse cx="560" cy="800" rx="190" ry="38" fill="#ffd98a" opacity=".5"/>
+        <path fill="#2a1410" opacity=".4" d="M490 800h90l70 22h-90zM610 800h80l66 22h-84z"/>
+        <!-- 배우 1 -->
+        <path fill="#2a1410" d="M500 728h18v76h-26v-8zM536 728h18l6 68v8h-22z"/>
+        <path fill="#ffd75e" d="M494 622q34-22 64 0l14 116h-92z"/><path fill="#e2a935" d="M530 614q16 0 28 8l14 116h-36z"/>
+        <path stroke="#ffd75e" stroke-width="18" stroke-linecap="round" fill="none" d="M552 636l52-38"/><path stroke="#e2a935" stroke-width="18" stroke-linecap="round" fill="none" d="M500 638l-24 56"/>
+        <circle cx="612" cy="592" r="10" fill="#f2bd96"/><circle cx="474" cy="700" r="10" fill="#f2bd96"/>
+        <circle cx="526" cy="578" r="32" fill="#f2bd96"/><path fill="#3b1c14" d="M492 582q-6-46 38-46 34 2 30 36-32 2-44-14-6 18-24 24z"/>
+        <!-- 배우 2 -->
+        <path fill="#2a1410" d="M628 752h14v52h-22v-7zM656 752h14l6 45v7h-20z"/>
+        <path fill="#fff" d="M622 666q26-18 52 0l22 96h-94z"/><path fill="#c6dedb" d="M652 658q12 0 22 8l22 96h-38z"/>
+        <path stroke="#fff" stroke-width="15" stroke-linecap="round" d="M628 678l-26 34M668 678l44-34"/>
+        <circle cx="598" cy="716" r="9" fill="#e5a883"/><circle cx="717" cy="640" r="9" fill="#e5a883"/>
+        <circle cx="648" cy="628" r="29" fill="#e5a883"/><path fill="#6b2415" d="M618 640q-12-50 30-52 44 2 30 54 12 4 10 20-20 2-20-30-22-2-34-18-2 18-16 26z"/>
+      </g>
+      <path fill="#fff3c4" opacity=".12" d="M180-10h80l510 830H350zM800-10h-70L350 820h420z"/>
+    </svg>
+
+    <!-- 오시는 길: 불 켜진 교회 -->
+    <svg class="set s-way" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="y1" x2="0" y2="1"><stop stop-color="#6db8d6"/><stop offset="1" stop-color="#e9f6f3"/></linearGradient>
+        <linearGradient id="y2" x2="0" y2="1"><stop stop-color="#fff3c4"/><stop offset="1" stop-color="#ffc65a"/></linearGradient>
+      </defs>
+      <path fill="url(#y1)" d="M0 0h1000v900H0z"/>
+      <path fill="#a8d3da" d="M0 520Q160 330 300 420 420 250 560 380 720 270 1000 500v200H0z"/>
+      <path fill="#79b5b0" d="M0 590q220-120 440-40 260-110 560 30v130H0z"/>
+      <path fill="#d9c7a6" d="M0 690h1000v210H0z"/><path fill="#f3e6c8" d="M438 690h124l150 210H288z"/>
+      <path fill="#8b7a5c" opacity=".45" d="M300 690h440l150 40H400z"/>
+      <path fill="#fff" d="M300 440h400v256H300z"/><path fill="#dbe3e2" d="M600 440h100v256H600z"/>
+      <path fill="#7d0a1e" d="M276 448 500 290l224 158z"/><path fill="#b3122d" d="M276 448 500 290v158z"/>
+      <path fill="#fff" d="M446 240h108v130H446z"/><path fill="#dbe3e2" d="M514 240h40v130h-40z"/>
+      <path fill="#b3122d" d="M434 244l66-62 66 62z"/><path fill="#3b1c14" d="M495 112h10v26h22v10h-22v40h-10v-40h-22v-10h22z"/>
+      <path fill="#3b1c14" d="M478 346v-46q0-24 22-26 22 2 22 26v46z"/>
+      <rect x="392" y="456" width="216" height="46" rx="6" fill="#2a1410"/><text x="500" y="489" text-anchor="middle" font-size="29" fill="#fff" font-family="'Black Han Sans','Malgun Gothic',sans-serif">구미중부교회</text>
+      <path fill="#3b1c14" d="M438 696V590q0-58 62-64 62 6 62 64v106z"/><path fill="url(#y2)" d="M448 696V592q0-48 52-54 52 6 52 54v104z"/>
+      <path fill="#ffd98a" opacity=".65" d="M448 696h104l60 110H388z"/>
+      <path fill="#b3122d" d="M420 530 448 560v136h-28zM580 530l-28 30v136h28z"/>
+      <g fill="#ffd05f"><path d="M330 640v-70q0-26 26-30 26 4 26 30v70zM618 640v-70q0-26 26-30 26 4 26 30v70z"/></g><path stroke="#3b1c14" stroke-width="5" d="M356 540v100M330 588h52M644 540v100M618 588h52"/>
+      <path fill="#6e3a22" d="M232 610h16v100h-16zM772 610h16v100h-16z"/><circle cx="240" cy="576" r="58" fill="#4f9a6a"/><path fill="#397a52" d="M278 532a58 58 0 1 1-80 84 72 72 0 0 0 80-84z"/><circle cx="780" cy="576" r="58" fill="#4f9a6a"/><path fill="#397a52" d="M818 532a58 58 0 1 1-80 84 72 72 0 0 0 80-84z"/>
+    </svg>
+  </div>
+
+  <svg class="heads" id="heads" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="curtain l shut" aria-hidden="true"></div><div class="curtain r shut" aria-hidden="true"></div>
+  <svg class="valance" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#5f0616" d="M0 0h600v62q-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0z"/><path fill="#a3102a" d="M0 0h600v52q-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0z"/><path fill="none" stroke="#ffd75e" stroke-width="3" d="M0 50q50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0"/></svg>
+  <div class="view" id="view" role="status"></div>
+  <nav class="cue" aria-label="장면 메뉴"><a href="#open">처음</a><a href="#worship">예배</a><a href="#theater">공연</a><a href="#seats">객석</a><a href="#way">오시는 길</a></nav>
+</header>
+
+<main>
+  <section class="scene" id="open">
+    <h1>구미중부교회</h1>
+    <p class="lead">예배당과 소극장이 함께 있는 교회입니다. 말씀을 듣고, 한 편의 이야기 앞에 함께 앉습니다.</p>
+    <div class="row"><a class="btn full" href="#worship">예배 안내</a><a class="btn" href="#theater">소극장 공연</a></div>
+    <a class="next" id="next" href="#theater"></a>
+  </section>
+
+  <section class="scene" id="worship">
+    <h2>예배에 오세요</h2>
+    <ul class="times" id="times"></ul>
+    <dl class="facts"><dt>담임목사</dt><dd>김상복</dd><dt>소속</dt><dd>대한예수교장로회(합동)</dd></dl>
+    <div class="row"><a class="btn full tel">전화로 문의</a><a class="btn" id="yt" hidden target="_blank" rel="noopener">예배 영상</a></div>
+  </section>
+
+  <section class="scene" id="theater">
+    <h2>소극장 공연</h2>
+    <div class="shows" id="shows"></div>
+    <div id="past" hidden><h3>지난 공연</h3><ul class="past"></ul></div>
+  </section>
+
+  <section class="scene" id="seats">
+    <div><h2>내 자리에서 본 무대</h2><p style="margin-top:12px">자리를 누르면 무대가 그 자리에서 보이는 모습으로 바뀝니다. <span id="seatnote"></span></p></div>
+    <label for="show">공연<select id="show"></select></label>
+    <div class="plan" id="plan" role="group" aria-label="좌석 선택"></div>
+    <p class="pick" id="pick" role="status"></p>
+    <form id="form" class="scene-form" novalidate>
+      <div class="two"><label for="who">예약하시는 분<input id="who" autocomplete="name" placeholder="이름" maxlength="30"></label>
+      <label for="tel" class="live" hidden>연락처<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="20"></label></div>
+      <label class="agree live" for="ok" hidden><input id="ok" type="checkbox"><span>예약 확인을 위해 이름과 연락처를 교회에 전달하는 데 동의합니다.</span></label>
+      <p class="pick" id="msg" role="status"></p>
+      <div class="row"><button class="btn full" id="go" type="submit">예약 문구 복사</button><a class="btn tel">전화로 예약</a></div>
+      <p class="note" id="how">고른 자리는 희망 좌석이며, 교회와 통화한 뒤 확정됩니다.</p>
+    </form>
+  </section>
+
+  <section class="scene" id="way">
+    <h2>오시는 길</h2>
+    <p class="addr" id="addr"></p>
+    <div class="row" id="maps"></div>
+    <dl class="facts"><dt>전화</dt><dd><a class="telno"></a></dd><dt>동네</dt><dd>구미시 형곡동</dd></dl>
+    <div class="row"><button class="btn full" id="copyaddr" type="button">주소 복사</button></div>
+    <footer>구미중부교회 · 구미중부교회 소극장</footer>
+  </section>
+</main>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const stage = $('stage'), T = THEATER;
+
+/* 기본 정보 */
+const drawInfo = () => {
+  document.querySelectorAll('.tel,.telno').forEach(a => a.href = 'tel:' + CHURCH.phone);
+  document.querySelector('.telno').textContent = CHURCH.phone;
+  $('addr').textContent = CHURCH.address;
+  $('yt').hidden = !/^https:\/\//.test(CHURCH.youtube);
+  if (!$('yt').hidden) $('yt').href = CHURCH.youtube;
+  $('times').innerHTML = CHURCH.worship.map(([n, t, p]) => `<li><b>${esc(n)}</b><span>${t ? esc(t) + (p ? ' · ' + esc(p) : '') : '시간 안내 예정'}</span></li>`).join('');
+  const q = encodeURIComponent(CHURCH.address);
+  $('maps').innerHTML = [['네이버 지도', 'https://map.naver.com/p/search/'], ['카카오맵', 'https://map.kakao.com/?q='], ['구글 지도', 'https://www.google.com/maps/search/?api=1&query=']].map(([n, u]) => `<a class="btn" target="_blank" rel="noopener" href="${u + q}">${n}</a>`).join('');
+};
+
+/* 공연 */
+const start = s => new Date(s.date + 'T' + s.time + ':00+09:00');
+const when = s => {
+  const [y, m, d] = s.date.split('-').map(Number), [h, mi] = s.time.split(':').map(Number);
+  return `${m}월 ${d}일(${'일월화수목금토'[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}) ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${mi ? ' ' + mi + '분' : ''}`;
+};
+const ART = {
+  chair: '<path fill="#b3122d" d="M0 0h130v200H0z"/><path fill="#ffd75e" d="M20 0h34l66 200H10z"/><path fill="#2a1410" d="M44 70h6v50h34V70h6v98h-6v-34H50v34h-6zM50 78h34v8H50zM50 94h34v8H50z"/>',
+  sun: '<path fill="#ff8a6b" d="M0 0h130v200H0z"/><circle cx="65" cy="112" r="40" fill="#ffd75e"/><path fill="#7d0a1e" d="M0 124q34-26 66-6 34-20 64 4v78H0z"/><path fill="#2a1410" d="M0 160q60-34 130 0v40H0z"/><path fill="#fff" d="M62 72h6v14h14v6H68v32h-6V92H48v-6h14z"/>',
+  star: '<path fill="#14556a" d="M0 0h130v200H0z"/><path stroke="#fff" stroke-width="1.5" d="M65 0v62"/><path fill="#ffd75e" d="M65 52l13 28 31 4-23 21 6 31-27-15-27 15 6-31-23-21 31-4z"/><path fill="#4f9a6a" d="M0 172q40-26 70-8 30-16 60 2v34H0z"/><g fill="#fff"><circle cx="22" cy="34" r="2.5"/><circle cx="104" cy="26" r="2.5"/><circle cx="112" cy="58" r="2"/></g>'
+};
+const art = s => s.poster ? `<img src="${esc(s.poster)}" alt="${esc(s.title)} 포스터" loading="lazy">` : `<svg viewBox="0 0 130 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[s.art] || ART.chair}</svg>`;
+const ex = s => s.example ? '<span class="ex">예시</span>' : '';
+let coming = [], live = false;
+const drawShows = () => {
+const all = T.shows.slice().sort((a, b) => start(a) - start(b)), now = Date.now();
+coming = all.filter(s => +start(s) >= now);
+const past = all.filter(s => +start(s) < now).reverse();
+
+$('shows').innerHTML = coming.map((s, i) => `<article class="ticket"><div class="art">${art(s)}</div><div class="in"><time datetime="${esc(s.date)}T${esc(s.time)}">${when(s)}</time><h3>${esc(s.title)}</h3><span class="note">${[s.kind, s.age].filter(Boolean).map(esc).join(' · ')}${ex(s)}</span><p>${esc(s.text)}</p><a class="btn" href="#seats" data-i="${i}" aria-label="${esc(s.title)} 자리 고르기">자리 고르기</a></div></article>`).join('')
+  || '<div class="empty"><h3>다음 공연을 준비하고 있습니다</h3><p>일정이 정해지면 이 자리에 올립니다.</p></div>';
+$('past').hidden = !past.length;
+if (past.length) { document.querySelector('.past').innerHTML = past.map(s => `<li>${esc(s.title)} (${esc(s.date.slice(0, 4))}년 ${when(s)})${s.example ? ' 예시' : ''}</li>`).join(''); }
+$('next').innerHTML = coming[0] ? `다음 공연${coming[0].example ? ' (예시)' : ''}<b>${esc(coming[0].title)}</b>${when(coming[0])}` : '소극장<b>다음 공연 준비 중</b>';
+$('show').innerHTML = coming.map((s, i) => `<option value="${i}">${esc(s.title)}, ${when(s)}${s.example ? ' (예시)' : ''}</option>`).join('') || '<option value="">예정된 공연이 없습니다</option>';
+};
+$('shows').addEventListener('click', e => { const a = e.target.closest('[data-i]'); if (a) { $('show').value = a.dataset.i; clearSeats(); } });
+
+/* 객석 */
+const ROWS = '가나다라마바사아자차카타파하';
+const picked = new Set(), name = (r, c) => `${ROWS[r]}열 ${c + 1}번`;
+const drawPlan = () => {
+$('seatnote').textContent = T.seatsAreExample ? '좌석 배치는 예시입니다.' : '';
+const tracks = `22px repeat(${T.aisle},minmax(0,1fr)) 12px repeat(${T.cols - T.aisle},minmax(0,1fr))`;
+$('plan').innerHTML = '<div class="front">무대</div>' + Array.from({ length: T.rows }, (_, r) => `<div class="line" style="grid-template-columns:${tracks}"><span>${ROWS[r]}</span>` + Array.from({ length: T.cols }, (_, c) => (c === T.aisle ? '<i></i>' : '') + `<button type="button" class="seat" data-r="${r}" data-c="${c}" aria-pressed="false" aria-label="${name(r, c)}">${c + 1}</button>`).join('') + '</div>').join('');
+};
+/* 이미 예약된 자리를 막고, 내가 고른 것 중 막힌 자리는 뺌 */
+const markTaken = () => {
+  const taken = new Set((coming[$('show').value] || {}).taken || []);
+  document.querySelectorAll('.seat').forEach(b => {
+    const r = +b.dataset.r, c = +b.dataset.c, k = r * T.cols + c;
+    b.disabled = taken.has(name(r, c));
+    if (b.disabled) picked.delete(k);
+    b.setAttribute('aria-pressed', picked.has(k));
+    b.setAttribute('aria-label', name(r, c) + (b.disabled ? ' 예약됨' : ''));
+  });
+};
+const clearSeats = () => { picked.clear(); markTaken(); say(); $('msg').textContent = ''; };
+$('show').onchange = () => clearSeats();
+
+/* 앞줄 의자 등받이: 고른 줄보다 앞에 있는 만큼 보임 */
+$('heads').innerHTML = [0, 1, 2].map(k => { const w = 92 + k * 34, n = Math.ceil(1200 / w) + 1, y = 215 + k * 78; return `<g>${Array.from({ length: n }, (_, i) => { const x = 600 + (i - n / 2) * w; return `<path fill="${['#7a1830', '#5c0f22', '#3c0715'][k]}" d="M${x + 5} ${y + 200}V${y + 30}q0-30 30-30h${w - 70}q30 0 30 30v170z"/><path fill="${['#a82b47', '#841c34', '#5c0f22'][k]}" d="M${x + 9} ${y + 34}q0-28 26-28h${w - 70}q26 0 26 28-${(w - 18) / 2}-16-${w - 18} 0z"/>`; }).join('')}</g>`; }).join('');
+
+const look = (r, c) => {
+  const depth = T.rows > 1 ? r / (T.rows - 1) : 0, side = T.cols > 1 ? (c / (T.cols - 1)) * 2 - 1 : 0;
+  stage.style.setProperty('--vs', (1.42 - depth * .42).toFixed(2));
+  stage.style.setProperty('--vx', (-side).toFixed(2));
+  const ahead = Math.round(depth * 3);
+  [...$('heads').children].forEach((g, k) => { const on = k >= 3 - ahead; g.style.opacity = on ? 1 : 0; g.style.transform = `translate(${-side * 40}px,${on ? 0 : 200}px)`; });
+  $('view').textContent = name(r, c) + '에서 본 무대';
+};
+const list = () => [...picked].sort((a, b) => a - b).map(n => name(Math.floor(n / T.cols), n % T.cols));
+const MAX = 6;
+const say = t => $('pick').textContent = t || (picked.size ? `희망 좌석 ${picked.size}석: ${list().join(', ')}` : '아직 고른 자리가 없습니다.');
+$('plan').addEventListener('click', e => {
+  const b = e.target.closest('.seat'); if (!b) return;
+  const r = +b.dataset.r, c = +b.dataset.c, k = r * T.cols + c;
+  if (picked.has(k)) picked.delete(k);
+  else if (picked.size >= MAX) { look(r, c); return say(`한 번에 ${MAX}석까지 고를 수 있습니다. 더 필요하시면 전화 주세요.`); }
+  else picked.add(k);
+  b.setAttribute('aria-pressed', picked.has(k)); look(r, c); say();
+});
+
+/* 복사 */
+const copy = async (btn, text) => {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove(); }
+  btn.dataset.t ||= btn.textContent; btn.textContent = ok ? '복사했습니다' : '복사하지 못했습니다';
+  clearTimeout(btn.timer); btn.timer = setTimeout(() => btn.textContent = btn.dataset.t, 1800);
+};
+$('copyaddr').onclick = e => copy(e.currentTarget, CHURCH.address);
+
+/* 예약: 시트에 연결되면 바로 접수, 아니면 문구를 복사해 전화·문자로 전달 */
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const s = coming[$('show').value], go = $('go'), tell = t => $('msg').textContent = t;
+  if (go.getAttribute('aria-busy') === 'true') return;
+  if (!s) return tell('예정된 공연이 없어 예약할 수 없습니다.');
+  if (!picked.size) return tell('먼저 자리를 골라 주세요.');
+  tell('');
+  if (!live) return copy(go, `[${T.name} 예약 문의]\n공연: ${s.title}\n일시: ${when(s)}\n희망 좌석: ${list().join(', ')} (${picked.size}석)\n예약자: ${$('who').value.trim() || '-'}`);
+  if (!$('who').value.trim()) { $('who').focus(); return tell('이름을 적어 주세요.'); }
+  if (!/^0\d{8,10}$/.test($('tel').value.replace(/\D/g, ''))) { $('tel').focus(); return tell('연락처를 확인해 주세요.'); }
+  if (!$('ok').checked) { $('ok').focus(); return tell('이름과 연락처 전달에 동의해 주세요.'); }
+  const seats = list();
+  go.setAttribute('aria-busy', 'true'); go.textContent = '접수하는 중';
+  try {
+    const out = await (await fetch(API_URL, { method: 'POST', body: JSON.stringify({ show: s.id, seats, name: $('who').value, phone: $('tel').value }) })).json();
+    if (out.taken) { s.taken = out.taken; if (coming[$('show').value] === s) { markTaken(); say(); } }
+    tell(out.ok ? `예약이 접수되었습니다. ${s.title}, ${when(s)}, ${seats.join(', ')}` : out.error || '예약하지 못했습니다.');
+  } catch { tell('접수됐는지 확인하지 못했습니다. 다시 누르기 전에 전화로 확인해 주세요.'); }
+  go.removeAttribute('aria-busy'); go.textContent = '예약하기';
+};
+
+/* 그리기: 시트 내용을 먼저 읽고, 안 되면 위에 적어 둔 내용을 씀 */
+const draw = () => { drawInfo(); drawShows(); drawPlan(); clearSeats(); look(Math.floor(T.rows / 2), T.aisle - 1); };
+drawInfo(); drawPlan(); look(Math.floor(T.rows / 2), T.aisle - 1); say();
+$('shows').innerHTML = '<div class="empty">공연 일정을 불러오는 중입니다.</div>';
+$('next').innerHTML = '소극장<b>공연 일정 보기</b>';
+(async () => {
+  try {
+    const d = await (await fetch(API_URL, { signal: AbortSignal.timeout(12000) })).json();
+    if (!d.ok) throw 0;
+    for (const k of ['phone', 'address', 'youtube']) if (d.info[k] || k === 'youtube') CHURCH[k] = d.info[k];
+    for (const k of ['rows', 'cols', 'aisle', 'seatsAreExample']) T[k] = d.info[k];
+    CHURCH.worship = d.worship; T.shows = d.shows; live = true;
+    document.querySelectorAll('.live').forEach(x => x.hidden = false);
+    $('go').textContent = '예약하기';
+    $('how').textContent = `자리는 접수하는 즉시 잡힙니다. 변경과 취소는 ${CHURCH.phone}로 전화해 주세요.`;
+  } catch {}
+  draw();
+})();
+
+/* 장면 전환: 지금 읽는 장면에 맞춰 무대를 바꿈 */
+const scenes = [...document.querySelectorAll('.scene')], links = [...document.querySelectorAll('.cue a')];
+let current = '';
+const sync = () => {
+  const top = innerWidth <= 820 ? Math.min(stage.offsetHeight, innerHeight * .6) : 0, line = top + (innerHeight - top) * .45;
+  let id = scenes[0].id;
+  for (const s of scenes) if (s.getBoundingClientRect().top <= line) id = s.id;
+  if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) id = scenes.at(-1).id;
+  if (id === current) return;
+  current = stage.dataset.scene = id;
+  links.forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+};
+addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
+setTimeout(() => document.querySelectorAll('.shut').forEach(c => c.classList.remove('shut')), 250);
+}
+</script>
+</body>
+</html>
