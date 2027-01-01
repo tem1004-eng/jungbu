@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>구미중부교회와 소극장</title>
-<meta name="description" content="구미시 형곡동 구미중부교회 홈페이지입니다. 예배 안내와 교회 소극장 공연, 객석 미리보기, 오시는 길을 볼 수 있습니다. 형곡로12길 6-22, 054-455-6124.">
+<title>구미중부교회 · 소극장 중부</title>
+<meta name="description" content="구미시 형곡동 구미중부교회 홈페이지입니다. 주일 오전 11시 예배, 소극장 중부 공연, 갤러리 중부, 오시는 길을 안내합니다. 형곡로12길 6-22, 054-455-6124.">
 <meta name="theme-color" content="#b3122d">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://tem1004-eng.github.io/jungbu/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="구미중부교회와 소극장">
-<meta property="og:description" content="예배당과 소극장이 함께 있는 교회. 구미시 형곡로12길 6-22">
+<meta property="og:title" content="구미중부교회 · 소극장 중부">
+<meta property="og:description" content="주중에는 극장, 주일에는 예배당. 구미시 형곡로12길 6-22">
 <meta property="og:url" content="https://tem1004-eng.github.io/jungbu/">
 <meta property="og:image" content="https://tem1004-eng.github.io/jungbu/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Church","name":"구미중부교회","url":"https://tem1004-eng.github.io/jungbu/","telephone":"+82-54-455-6124","address":{"@type":"PostalAddress","streetAddress":"형곡로12길 6-22","addressLocality":"구미시","addressRegion":"경상북도","addressCountry":"KR"}}
+{"@context":"https://schema.org","@type":"Church","name":"구미중부교회","url":"https://tem1004-eng.github.io/jungbu/","telephone":"+82-54-455-6124","address":{"@type":"PostalAddress","postalCode":"39292","streetAddress":"형곡로12길 6-22","addressLocality":"구미시","addressRegion":"경상북도","addressCountry":"KR"}}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
@@ -31,27 +31,39 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbynps_dN5MWGWK72B-c5dN8
 const CHURCH = {
   phone: '054-455-6124',
   address: '경북 구미시 형곡로12길 6-22',
-  youtube: '',                       // 예배 영상 주소
-  // 예배: [이름, 시간, 장소]   예) ['주일 낮 예배', '주일 오전 11:00', '본당']
+  youtube: 'https://www.youtube.com/channel/UCISPlCAn4xBfXwFIUp2KXJQ',
+  // 예배: [이름, 시간, 장소]
   worship: [
-    ['주일 낮 예배', '', ''],
-    ['주일 오후 예배', '', ''],
-    ['수요 예배', '', ''],
-    ['새벽 기도회', '', '']
-  ]
+    ['주일 낮 예배', '오전 11시', ''],
+    ['주일 말씀 예배', '오후 2시', ''],
+    ['수요 저녁 예배', '오후 7시 30분', ''],
+    ['금요 기도회', '오후 9시', ''],
+    ['새벽 기도회', '매일 오전 5시', '']
+  ],
+  // 최근 설교: 시트에 연결되면 유튜브에서 자동으로 가져옵니다.
+  sermons: [
+    { id: 'e97rWWfhNzc', title: '아버지께로 돌아가자', date: '2026-11-15' },
+    { id: 'zPDIAOSPjvw', title: '예수의 사랑을 알자', date: '2026-11-08' },
+    { id: '81ttFr6yJls', title: '나의 권리를 회복하라', date: '2026-11-01' }
+  ],
+  gallery: ''                        // 지금 열리는 전시 안내 (한두 문장)
 };
 
 const THEATER = {
-  name: '구미중부교회 소극장',
+  name: '소극장 중부',
+  phone: '0507-1366-6124',
   // 객석: 줄 수, 한 줄 좌석 수, 가운데 통로가 몇 번 좌석 뒤에 있는지
   rows: 6, cols: 8, aisle: 4,
   seatsAreExample: true,             // 실제 배치로 바꾼 뒤 false
-  // 공연: 날짜가 지나면 자동으로 '지난 공연'으로 내려갑니다.
+  // 다가오는 공연. 날짜가 지나면 자동으로 '지난 무대'로 내려갑니다.
+  // { title:'제목', kind:'연극', date:'2027-02-20', time:'19:00', age:'누구나', text:'소개', art:'chair', poster:'' }
   // art: chair | sun | star (포스터 그림),  poster: 실제 포스터 이미지 파일 이름
-  shows: [
-    { title: '빈 의자', kind: '연극', date: '2027-02-20', time: '19:00', age: '초등학생 이상', text: '돌아오지 않는 한 사람을 위해 저녁마다 의자를 내놓는 집의 이야기.', art: 'chair', poster: '', example: true },
-    { title: '부활의 아침', kind: '음악극', date: '2027-03-27', time: '17:00', age: '누구나', text: '새벽길을 달려간 여인들의 눈으로 다시 보는 부활 이야기.', art: 'sun', poster: '', example: true },
-    { title: '작은 별의 밤', kind: '가족 인형극', date: '2027-05-05', time: '14:00', age: '36개월 이상', text: '가장 작은 별이 길잡이가 되기까지, 아이와 함께 보는 인형극.', art: 'star', poster: '', example: true }
+  shows: [],
+  // 지난 무대: [때, 내용]
+  history: [
+    ['2026년 10월 15~16일', '연극 〈그녀들만 아는 공소시효〉'],
+    ['2025년', '음악회 〈12월의 밤〉'],
+    ['2025년 9월 20일', '소극장 중부, 갤러리 중부 개관']
   ]
 };
 </script>
@@ -81,12 +93,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #worship{background:var(--sun)}
 #theater{background:var(--night);color:#fff}
 #seats{background:var(--rose)}
+#gallery{background:var(--coral)}
 #way{background:var(--sky)}
 
 /* 무대 장치 */
 .world{position:absolute;inset:0;transform-origin:50% 62%;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
 .set{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
-[data-scene=open] .s-open,[data-scene=worship] .s-worship,[data-scene=theater] .s-play,[data-scene=seats] .s-play,[data-scene=way] .s-way{opacity:1}
+[data-scene=open] .s-open,[data-scene=worship] .s-worship,[data-scene=theater] .s-play,[data-scene=seats] .s-play,[data-scene=gallery] .s-gallery,[data-scene=way] .s-way{opacity:1}
 [data-scene=seats] .world{transform:scale(var(--vs,1))}
 .s-play g{transition:transform .9s cubic-bezier(.3,.7,.2,1)}
 [data-scene=seats] .far{transform:translateX(calc(var(--vx,0)*26px))}
@@ -106,6 +119,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* 장면 메뉴 */
 .cue{position:absolute;z-index:7;left:50%;bottom:20px;transform:translateX(-50%);display:flex;background:#fff;border-radius:99px;padding:5px;box-shadow:0 8px 24px #0004}
+/* 주중·주일 전환 */
+.seg{display:inline-flex;width:max-content!important;max-width:100%;border:2px solid #fff;border-radius:99px;padding:4px}
+.seg button{min-height:46px;padding:4px clamp(14px,1.8vw,24px);border:0;border-radius:99px;background:none;font-weight:700}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+
+/* 설교 */
+.films{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.films a{text-decoration:none;font-weight:700;line-height:1.35;font-size:16px}
+.films a:hover{text-decoration:underline}
+.films img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#2a1410;margin-bottom:8px}
+.films span{display:block;font-weight:400;font-size:14px}
+.past{list-style:none;margin:12px 0 0;padding:0;border-top:2px solid}
+.past li{display:grid;grid-template-columns:10.5em minmax(0,1fr);gap:0 14px;padding:11px 0;border-bottom:1px solid #fff5}
+.rent{background:#fff;color:var(--ink);border-radius:14px;padding:20px 22px;display:grid;gap:8px;justify-items:start}
 .cue a{display:grid;place-items:center;min-height:44px;padding:0 16px;border-radius:99px;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;color:var(--ink)}
 .cue a[aria-current]{background:var(--red);color:#fff}
 
@@ -114,7 +141,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-grid;place-items:center;min-height:50px;padding:8px 22px;border-radius:99px;border:2px solid currentColor;background:none;font-weight:700;text-decoration:none}
 .btn.full{background:var(--ink);border-color:var(--ink);color:#fff}
-#open .btn.full,#theater .btn.full{background:#fff;border-color:#fff;color:var(--ink)}
+#open .btn.full,#theater>.row .btn.full{background:#fff;border-color:#fff;color:var(--ink)}
 .btn:hover{text-decoration:underline;text-underline-offset:4px}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;margin:0}
 .facts dt{font-weight:700}.facts dd{margin:0}
@@ -136,7 +163,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ticket p{font-size:16px;line-height:1.5}
 .ticket .btn{min-height:44px;padding:4px 18px;font-size:15px;margin-top:6px}
 .ex{font-size:13px;font-weight:700;border:1.5px solid;border-radius:5px;padding:0 6px;margin-left:8px;color:var(--ink);white-space:nowrap}
-.past{margin:0;padding-left:1.2em}
 .empty{border:2px dashed #fff9;border-radius:14px;padding:30px 24px}
 
 /* 객석 */
@@ -169,9 +195,10 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   .world,.curtain,.heads{bottom:var(--cue)}
   .heads{height:36%}
   .cue{left:0;right:0;bottom:0;transform:none;border-radius:0;height:var(--cue);padding:4px max(6px,env(safe-area-inset-left));justify-content:center;box-shadow:0 2px 0 #2a141022}
-  .cue a{padding:0 clamp(9px,3.2vw,18px)}
+  .cue a{padding:0 clamp(6px,2.5vw,18px)}
   .scene{min-height:60svh;padding:34px 20px 52px;justify-content:flex-start;gap:22px}
   .scene>*{max-width:none}
+  .past li{grid-template-columns:1fr}
   .ticket{grid-template-columns:96px minmax(0,1fr)}
   .ticket .in{padding:16px}
   #way{min-height:calc(100svh - var(--sh) - var(--cue))}
@@ -278,6 +305,35 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
       <path fill="#fff3c4" opacity=".12" d="M180-10h80l510 830H350zM800-10h-70L350 820h420z"/>
     </svg>
 
+    <!-- 갤러리: 그림 석 점과 찻상 -->
+    <svg class="set s-gallery" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="l1" x2="0" y2="1"><stop stop-color="#cfc6d8"/><stop offset="1" stop-color="#f5f1f6"/></linearGradient>
+        <linearGradient id="l2" x2="0" y2="1"><stop stop-color="#c98a5c"/><stop offset="1" stop-color="#96583a"/></linearGradient>
+        <linearGradient id="l3" x2="0" y2="1"><stop stop-color="#7cc4dc"/><stop offset="1" stop-color="#ffe3a8"/></linearGradient>
+      </defs>
+      <path fill="url(#l1)" d="M0 0h1000v670H0z"/><path fill="url(#l2)" d="M0 670h1000v230H0z"/><path fill="#fff" d="M0 652h1000v22H0z"/>
+      <path stroke="#7d452d" stroke-width="3" opacity=".45" d="M0 740h1000M0 820h1000"/>
+      <path fill="#fff" opacity=".6" d="M500 130 340 560h320zM232 150l-90 400h180zM768 150l-90 400h180z"/>
+      <path fill="#3b1c14" d="M150 128h700v10H150z"/><path fill="#2a1410" d="M484 138h32l8 34h-48zM218 138h28l8 32h-44zM754 138h28l8 32h-44z"/>
+      <!-- 가운데 산 그림 -->
+      <path fill="#8c7f96" opacity=".5" d="M372 262h280v262H372z"/><path fill="#5a2818" d="M356 246h284v264H356z"/><path fill="#fff" d="M370 260h256v236H370z"/>
+      <path fill="url(#l3)" d="M386 276h224v204H386z"/><circle cx="556" cy="326" r="22" fill="#fff6d0"/>
+      <path fill="#5b9aa0" d="M386 410l52-58 34 30 50-72 46 62 42-30v138H386z"/><path fill="#3f7d5c" d="M386 440q60-44 120-14 60-30 104 6v48H386z"/><path fill="#ffd75e" d="M386 464q110-34 224 0v16H386z"/>
+      <!-- 왼쪽 꽃 그림 -->
+      <path fill="#8c7f96" opacity=".5" d="M172 304h140v184H172z"/><path fill="#2a1410" d="M160 292h140v184H160z"/><path fill="#ffd75e" d="M170 302h120v164H170z"/>
+      <path fill="#3f7d5c" d="M226 380h8v60h-8z"/><path fill="#b3122d" d="M206 412h48l-8 42h-32z"/><circle cx="230" cy="354" r="26" fill="#ff8a6b"/><circle cx="204" cy="374" r="17" fill="#fff"/><circle cx="256" cy="376" r="17" fill="#fff"/><circle cx="230" cy="354" r="9" fill="#7d0a1e"/>
+      <!-- 오른쪽 배 그림 -->
+      <path fill="#8c7f96" opacity=".5" d="M712 304h140v184H712z"/><path fill="#fff" d="M700 292h140v184H700z"/><path fill="#14556a" d="M710 302h120v164H710z"/>
+      <path fill="#2d8a8c" d="M710 412q30-14 60 0t60 0v54H710z"/><path fill="#fff" d="M766 326v72h-38zM772 340l32 58h-32z"/><path fill="#b3122d" d="M724 404h92l-16 24h-60z"/>
+      <!-- 찻상 -->
+      <path fill="#5a2c1c" opacity=".4" d="M380 820h290l70 26H450z"/>
+      <path fill="#57271c" d="M392 740h16l-8 84h-14zM592 740h16l6 84h-14z"/><path fill="#8a4630" d="M366 716h268v18H366z"/><path fill="#57271c" d="M366 734h268v12H366z"/>
+      <path fill="#fff" d="M424 676h54q0 40-27 40t-27-40z"/><path fill="none" stroke="#fff" stroke-width="7" d="M478 684q18 0 12 14-4 9-18 8"/>
+      <path fill="#14556a" d="M526 660q40-18 70 0 12 56-35 56t-35-56zM594 674l28-16 4 8-28 28z"/><path fill="#2d8a8c" d="M526 660q40-18 70 0l-4 8q-30-10-62 0z"/><circle cx="561" cy="644" r="7" fill="#14556a"/>
+      <path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8" d="M442 662q-10-14 0-26t0-26M460 662q-10-14 0-26"/>
+    </svg>
+
     <!-- 오시는 길: 불 켜진 교회 -->
     <svg class="set s-way" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid slice">
       <defs>
@@ -307,13 +363,14 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   <div class="curtain l shut" aria-hidden="true"></div><div class="curtain r shut" aria-hidden="true"></div>
   <svg class="valance" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#5f0616" d="M0 0h600v62q-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0z"/><path fill="#a3102a" d="M0 0h600v52q-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0-50 46-100 0z"/><path fill="none" stroke="#ffd75e" stroke-width="3" d="M0 50q50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0 50 46 100 0"/></svg>
   <div class="view" id="view" role="status"></div>
-  <nav class="cue" aria-label="장면 메뉴"><a href="#open">처음</a><a href="#worship">예배</a><a href="#theater">공연</a><a href="#seats">객석</a><a href="#way">오시는 길</a></nav>
+  <nav class="cue" aria-label="장면 메뉴"><a href="#open">처음</a><a href="#worship">예배</a><a href="#theater">공연</a><a href="#seats">객석</a><a href="#gallery">갤러리</a><a href="#way">오시는 길</a></nav>
 </header>
 
 <main>
   <section class="scene" id="open">
     <h1>구미중부교회</h1>
-    <p class="lead">예배당과 소극장이 함께 있는 교회입니다. 말씀을 듣고, 한 편의 이야기 앞에 함께 앉습니다.</p>
+    <p class="lead">말씀이 삶이 되고, 삶이 아름다운 이야기가 되는 곳. 한 공간이 주중에는 극장으로, 주일에는 예배당으로 바뀝니다.</p>
+    <div class="seg" role="group" aria-label="무대 바꿔 보기"><button type="button" data-set="theater" aria-pressed="false">주중엔 극장</button><button type="button" data-set="worship" aria-pressed="false">주일엔 예배당</button></div>
     <div class="row"><a class="btn full" href="#worship">예배 안내</a><a class="btn" href="#theater">소극장 공연</a></div>
     <a class="next" id="next" href="#theater"></a>
   </section>
@@ -321,14 +378,17 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   <section class="scene" id="worship">
     <h2>예배에 오세요</h2>
     <ul class="times" id="times"></ul>
-    <dl class="facts"><dt>담임목사</dt><dd>김상복</dd><dt>소속</dt><dd>대한예수교장로회(합동)</dd></dl>
-    <div class="row"><a class="btn full tel">전화로 문의</a><a class="btn" id="yt" hidden target="_blank" rel="noopener">예배 영상</a></div>
+    <div><h3>최근 설교</h3><div class="films" id="films" style="margin-top:12px"></div></div>
+    <p>처음 오시는 분은 주일 예배 때 안내위원이 도와드립니다.</p>
+    <dl class="facts"><dt>담임목사</dt><dd>김상복 목사 (2008년 위임)</dd><dt>소속</dt><dd>대한예수교장로회(합동), 1980년 설립</dd></dl>
+    <div class="row"><a class="btn full tel">전화로 문의</a><a class="btn" id="yt" hidden target="_blank" rel="noopener">유튜브 채널</a></div>
   </section>
 
   <section class="scene" id="theater">
-    <h2>소극장 공연</h2>
+    <div><h2>소극장 중부</h2><p style="margin-top:12px">2025년 9월에 문을 연 교회 안 공연장입니다. 의자까지 모두 옮길 수 있어 연극과 음악회, 발표회에 맞게 바뀝니다.</p></div>
     <div class="shows" id="shows"></div>
-    <div id="past" hidden><h3>지난 공연</h3><ul class="past"></ul></div>
+    <div id="past" hidden><h3>지난 무대</h3><ul class="past"></ul></div>
+    <div class="rent"><h3>발표회 장소를 찾으시나요?</h3><p>어린이집과 유치원 발표회에는 무료로 빌려 드립니다. 날짜는 전화로 상의해 주세요.</p><a class="btn full ttel"></a></div>
   </section>
 
   <section class="scene" id="seats">
@@ -341,18 +401,25 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
       <label for="tel" class="live" hidden>연락처<input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" maxlength="20"></label></div>
       <label class="agree live" for="ok" hidden><input id="ok" type="checkbox"><span>예약 확인을 위해 이름과 연락처를 교회에 전달하는 데 동의합니다.</span></label>
       <p class="pick" id="msg" role="status"></p>
-      <div class="row"><button class="btn full" id="go" type="submit">예약 문구 복사</button><a class="btn tel">전화로 예약</a></div>
+      <div class="row"><button class="btn full" id="go" type="submit">예약 문구 복사</button><a class="btn ttel">전화로 예약</a></div>
       <p class="note" id="how">고른 자리는 희망 좌석이며, 교회와 통화한 뒤 확정됩니다.</p>
     </form>
+  </section>
+
+  <section class="scene" id="gallery">
+    <h2>갤러리 중부</h2>
+    <p class="lead">교회 1층은 그림이 걸린 쉼터입니다. 지나가다 들러 작품을 보고 차 한 잔 하고 가세요.</p>
+    <p id="exhibit" class="lead" hidden></p>
+    <div class="row"><a class="btn full tel">전시 문의</a></div>
   </section>
 
   <section class="scene" id="way">
     <h2>오시는 길</h2>
     <p class="addr" id="addr"></p>
     <div class="row" id="maps"></div>
-    <dl class="facts"><dt>전화</dt><dd><a class="telno"></a></dd><dt>동네</dt><dd>구미시 형곡동</dd></dl>
+    <dl class="facts"><dt>교회</dt><dd><a class="telno"></a></dd><dt>소극장</dt><dd><a class="ttelno"></a></dd><dt>층별 안내</dt><dd>1층 갤러리 중부, 2층 소극장 중부</dd><dt>주차</dt><dd>교회 주변에 주차할 수 있습니다.</dd></dl>
     <div class="row"><button class="btn full" id="copyaddr" type="button">주소 복사</button></div>
-    <footer>구미중부교회 · 구미중부교회 소극장</footer>
+    <footer>구미중부교회 · 소극장 중부 · 갤러리 중부</footer>
   </section>
 </main>
 </div>
@@ -367,6 +434,12 @@ const stage = $('stage'), T = THEATER;
 const drawInfo = () => {
   document.querySelectorAll('.tel,.telno').forEach(a => a.href = 'tel:' + CHURCH.phone);
   document.querySelector('.telno').textContent = CHURCH.phone;
+  const tp = T.phone || CHURCH.phone;
+  document.querySelectorAll('.ttel,.ttelno').forEach(a => a.href = 'tel:' + tp);
+  document.querySelector('.ttelno').textContent = tp;
+  document.querySelector('.rent .ttel').textContent = '대관 문의';
+  $('exhibit').hidden = !CHURCH.gallery; $('exhibit').textContent = CHURCH.gallery;
+  $('films').innerHTML = CHURCH.sermons.filter(v => /^[\w-]{11}$/.test(v.id)).slice(0, 3).map(v => `<a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" width="320" height="180" loading="lazy">${esc(v.title)}<span>${esc(v.date.replaceAll('-', '. '))}</span></a>`).join('');
   $('addr').textContent = CHURCH.address;
   $('yt').hidden = !/^https:\/\//.test(CHURCH.youtube);
   if (!$('yt').hidden) $('yt').href = CHURCH.youtube;
@@ -396,9 +469,10 @@ const past = all.filter(s => +start(s) < now).reverse();
 
 $('shows').innerHTML = coming.map((s, i) => `<article class="ticket"><div class="art">${art(s)}</div><div class="in"><time datetime="${esc(s.date)}T${esc(s.time)}">${when(s)}</time><h3>${esc(s.title)}</h3><span class="note">${[s.kind, s.age].filter(Boolean).map(esc).join(' · ')}${ex(s)}</span><p>${esc(s.text)}</p><a class="btn" href="#seats" data-i="${i}" aria-label="${esc(s.title)} 자리 고르기">자리 고르기</a></div></article>`).join('')
   || '<div class="empty"><h3>다음 공연을 준비하고 있습니다</h3><p>일정이 정해지면 이 자리에 올립니다.</p></div>';
-$('past').hidden = !past.length;
-if (past.length) { document.querySelector('.past').innerHTML = past.map(s => `<li>${esc(s.title)} (${esc(s.date.slice(0, 4))}년 ${when(s)})${s.example ? ' 예시' : ''}</li>`).join(''); }
-$('next').innerHTML = coming[0] ? `다음 공연${coming[0].example ? ' (예시)' : ''}<b>${esc(coming[0].title)}</b>${when(coming[0])}` : '소극장<b>다음 공연 준비 중</b>';
+const old = past.map(s => [s.date.slice(0, 4) + '년 ' + when(s), s.title]).concat(T.history);
+$('past').hidden = !old.length;
+document.querySelector('.past').innerHTML = old.map(([d, t]) => `<li><span>${esc(d)}</span><b>${esc(t)}</b></li>`).join('');
+$('next').innerHTML = coming[0] ? `다음 공연${coming[0].example ? ' (예시)' : ''}<b>${esc(coming[0].title)}</b>${when(coming[0])}` : '소극장 중부<b>다음 공연을 준비하고 있습니다</b>지난 무대 보기';
 $('show').innerHTML = coming.map((s, i) => `<option value="${i}">${esc(s.title)}, ${when(s)}${s.example ? ' (예시)' : ''}</option>`).join('') || '<option value="">예정된 공연이 없습니다</option>';
 };
 $('shows').addEventListener('click', e => { const a = e.target.closest('[data-i]'); if (a) { $('show').value = a.dataset.i; clearSeats(); } });
@@ -484,24 +558,33 @@ $('form').onsubmit = async e => {
 const draw = () => { drawInfo(); drawShows(); drawPlan(); clearSeats(); look(Math.floor(T.rows / 2), T.aisle - 1); };
 drawInfo(); drawPlan(); look(Math.floor(T.rows / 2), T.aisle - 1); say();
 $('shows').innerHTML = '<div class="empty">공연 일정을 불러오는 중입니다.</div>';
-$('next').innerHTML = '소극장<b>공연 일정 보기</b>';
+$('next').innerHTML = '소극장 중부<b>공연 일정 보기</b>';
 (async () => {
   try {
     const d = await (await fetch(API_URL, { signal: AbortSignal.timeout(12000) })).json();
     if (!d.ok) throw 0;
-    for (const k of ['phone', 'address', 'youtube']) if (d.info[k] || k === 'youtube') CHURCH[k] = d.info[k];
+    for (const k of ['phone', 'address', 'youtube', 'gallery']) if (d.info[k]) CHURCH[k] = d.info[k];
+    if (d.info.theaterPhone) T.phone = d.info.theaterPhone;
+    if (d.sermons && d.sermons.length) CHURCH.sermons = d.sermons;
+    if (d.history) T.history = d.history;
     for (const k of ['rows', 'cols', 'aisle', 'seatsAreExample']) T[k] = d.info[k];
     CHURCH.worship = d.worship; T.shows = d.shows; live = true;
     document.querySelectorAll('.live').forEach(x => x.hidden = false);
     $('go').textContent = '예약하기';
-    $('how').textContent = `자리는 접수하는 즉시 잡힙니다. 변경과 취소는 ${CHURCH.phone}로 전화해 주세요.`;
+    $('how').textContent = `자리는 접수하는 즉시 잡힙니다. 변경과 취소는 ${T.phone}로 전화해 주세요.`;
   } catch {}
   draw();
 })();
 
 /* 장면 전환: 지금 읽는 장면에 맞춰 무대를 바꿈 */
 const scenes = [...document.querySelectorAll('.scene')], links = [...document.querySelectorAll('.cue a')];
+const segs = [...document.querySelectorAll('.seg button')];
 let current = '';
+segs.forEach(b => b.onclick = () => {
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  segs.forEach(x => x.setAttribute('aria-pressed', on && x === b));
+  stage.dataset.scene = on ? b.dataset.set : 'open';
+});
 const sync = () => {
   const top = innerWidth <= 820 ? Math.min(stage.offsetHeight, innerHeight * .6) : 0, line = top + (innerHeight - top) * .45;
   let id = scenes[0].id;
@@ -509,6 +592,7 @@ const sync = () => {
   if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2) id = scenes.at(-1).id;
   if (id === current) return;
   current = stage.dataset.scene = id;
+  segs.forEach(b => b.setAttribute('aria-pressed', false));
   links.forEach(a => a.hash === '#' + id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 };
 addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();

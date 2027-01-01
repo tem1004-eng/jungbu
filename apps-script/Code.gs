@@ -10,6 +10,7 @@
 const TABS = {
   기본정보: ['항목', '값'],
   예배: ['이름', '시간', '장소'],
+  지난무대: ['때', '내용'],
   공연: ['공개', '제목', '종류', '날짜', '시간', '관람 연령', '소개', '포스터 주소', '번호(자동)'],
   예약: ['접수 시각', '공연', '일시', '좌석', '이름', '연락처', '상태', '공연 번호']
 };
@@ -23,8 +24,9 @@ function setup() {
   props.setProperty('SHEET_ID', ss.getId());
 
   const seed = {
-    기본정보: [['전화', '054-455-6124'], ['주소', '경북 구미시 형곡로12길 6-22'], ['예배 영상 주소', ''], ['객석 줄 수', '6'], ['한 줄 좌석 수', '8'], ['통로 위치(몇 번 좌석 뒤)', '4'], ['좌석 배치 확정', '아니오']],
-    예배: [['주일 낮 예배', '', ''], ['주일 오후 예배', '', ''], ['수요 예배', '', ''], ['새벽 기도회', '', '']],
+    기본정보: [['전화', '054-455-6124'], ['주소', '경북 구미시 형곡로12길 6-22'], ['소극장 전화', '0507-1366-6124'], ['유튜브 채널 주소', 'https://www.youtube.com/channel/UCISPlCAn4xBfXwFIUp2KXJQ'], ['갤러리 전시 안내', ''], ['객석 줄 수', '6'], ['한 줄 좌석 수', '8'], ['통로 위치(몇 번 좌석 뒤)', '4'], ['좌석 배치 확정', '아니오']],
+    예배: [['주일 낮 예배', '오전 11시', ''], ['주일 말씀 예배', '오후 2시', ''], ['수요 저녁 예배', '오후 7시 30분', ''], ['금요 기도회', '오후 9시', ''], ['새벽 기도회', '매일 오전 5시', '']],
+    지난무대: [['2026년 10월 15~16일', '연극 〈그녀들만 아는 공소시효〉'], ['2025년', '음악회 〈12월의 밤〉'], ['2025년 9월 20일', '소극장 중부, 갤러리 중부 개관']],
     공연: [['아니오', '공연 제목', '연극', '2027-02-20', '19:00', '누구나', '공연 소개 한두 문장. 공개 칸을 예로 바꾸면 홈페이지에 나옵니다.', '', '']],
     예약: []
   };
@@ -36,6 +38,7 @@ function setup() {
     sh.getRange(1, 1, 1, head.length).setFontWeight('bold');
     sh.setFrozenRows(1);
   });
+  Logger.log('유튜브에서 찾은 설교: ' + sermons_(info_(ss)).length + '개');
   Logger.log('내용을 고치는 시트: ' + ss.getUrl());
 }
 
@@ -72,11 +75,33 @@ function info_(ss) {
   const num = function (key, def, max) { const n = parseInt(o[key], 10); return n >= 1 && n <= max ? n : def; };
   const cols = num('한 줄 좌석 수', 8, 14);
   return {
-    phone: o['전화'] || '', address: o['주소'] || '', youtube: o['예배 영상 주소'] || '',
+    phone: o['전화'] || '', address: o['주소'] || '', youtube: o['유튜브 채널 주소'] || '', theaterPhone: o['소극장 전화'] || '', gallery: o['갤러리 전시 안내'] || '',
     rows: num('객석 줄 수', 6, ROW_NAMES.length), cols: cols,
     aisle: Math.min(num('통로 위치(몇 번 좌석 뒤)', Math.ceil(cols / 2), 14), cols),
     seatsAreExample: !yes_(o['좌석 배치 확정'])
   };
+}
+
+// 유튜브 채널의 최근 주일 설교 3개 (한 시간 동안 저장해 두고 씀)
+function sermons_(info) {
+  const ch = (info.youtube.match(/channel\/(UC[\w-]{22})/) || [])[1];
+  if (!ch) return [];
+  const cache = CacheService.getScriptCache(), key = 'sermons-' + ch, hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  let out = [];
+  try {
+    const xml = UrlFetchApp.fetch('https://www.youtube.com/feeds/videos.xml?channel_id=' + ch).getContentText();
+    const atom = XmlService.getNamespace('http://www.w3.org/2005/Atom'), yt = XmlService.getNamespace('http://www.youtube.com/xml/schemas/2015');
+    out = XmlService.parse(xml).getRootElement().getChildren('entry', atom).map(function (e) { return sermon_(e.getChildText('videoId', yt), e.getChildText('title', atom)); })
+      .filter(Boolean).sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 3);
+  } catch (e) { console.error(e); }
+  cache.put(key, JSON.stringify(out), out.length ? 3600 : 600);
+  return out;
+}
+// '[주일 오전예배] 제목 2026-11-15 [구미중부교회 ...]' 에서 제목과 날짜만. 쇼츠는 이 모양이어도 # 이 붙어 있어 빠집니다.
+function sermon_(id, title) {
+  const m = String(title).match(/^\s*\[[^\]]*예배\]\s*(.+?)\s*(\d{4}-\d{2}-\d{2})/);
+  return m && title.indexOf('#') < 0 ? { id: id, title: m[1], date: m[2] } : null;
 }
 
 // 공개한 공연만. 번호가 없는 공연에는 번호를 만들어 적어 둡니다.
@@ -112,7 +137,7 @@ function doGet() {
     const ss = book_(), info = info_(ss), shows = shows_(ss);
     shows.forEach(function (s) { s.taken = [].concat.apply([], taken_(ss, s.id).map(seatList_)); });
     const worship = rows_(ss, '예배').filter(function (r) { return r[0].trim(); }).map(function (r) { return r.slice(0, 3); });
-    return json_({ ok: true, info: info, worship: worship, shows: shows });
+    return json_({ ok: true, info: info, worship: worship, shows: shows, history: rows_(ss, '지난무대').filter(function (r) { return r[1].trim(); }).map(function (r) { return r.slice(0, 2); }), sermons: sermons_(info) });
   } catch (e) { console.error(e); return json_({ ok: false, error: '내용을 불러오지 못했습니다.' }); }
 }
 
