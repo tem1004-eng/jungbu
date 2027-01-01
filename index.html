@@ -159,6 +159,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 장면 메뉴 */
 .cue{position:absolute;z-index:7;left:50%;bottom:20px;transform:translateX(-50%);display:flex;background:#fff;border-radius:99px;padding:5px;box-shadow:0 8px 24px #0004}
 /* 무대 위 설교 영상 */
+.desk{position:absolute;z-index:5;left:50%;bottom:96px;transform:translateX(-50%);width:min(440px,calc(100% - 48px));background:#fff;color:var(--ink);border-radius:14px;padding:18px 20px;box-shadow:0 14px 36px #0007;display:grid;gap:4px}
+.desk b{font:400 25px/1.25 "Black Han Sans","Malgun Gothic",sans-serif}
+.desk .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.desk .btn{min-height:48px;padding:6px 10px;font-size:16px;text-align:center}
+.desk .btn.full{background:var(--red);border-color:var(--red)}
 .viewer{position:absolute;inset:0;z-index:6;background:#16070899;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:13% 16px 84px}
 .viewer iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;box-shadow:0 18px 40px #0009}
 .viewer .bar{background:#160708e0;border-radius:10px;padding:10px 12px 10px 16px}
@@ -285,6 +290,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   .viewer iframe{border-radius:0;width:min(100%,calc((var(--sh) - 60px)*16/9));margin-inline:auto}
   .viewer .bar{padding:8px 12px;flex-wrap:nowrap;border-radius:0}.viewer b{flex:1;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .viewer .btn{padding:4px 12px;font-size:14px;white-space:nowrap}
+  .desk{bottom:calc(var(--cue) + 8px);width:calc(100% - 16px);padding:10px 12px;gap:0;border-radius:12px}.desk b{font-size:18px}.desk span{font-size:14px;line-height:1.4}.desk .row{margin-top:8px}.desk .btn{min-height:44px;font-size:15px}
   .wall{padding:34px 16px 0;gap:8px;bottom:var(--cue)}
   .card{margin:0 -16px;padding:6px 8px 6px 16px;align-items:center;gap:8px}.card b{font-size:16px}.card span{font-size:13px;line-height:1.35}#w-text{display:none}
   .ctl button{padding:0 6px;font-size:14px}
@@ -498,6 +504,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
     <div id="film"></div>
     <div class="bar"><b id="filmname"></b><a class="btn" id="filmlink" target="_blank" rel="noopener">유튜브에서 보기</a><button class="btn" id="filmclose" type="button">닫기</button></div>
   </div>
+  <div class="desk" id="desk" aria-live="polite" hidden></div>
   <div class="wall" id="wall" role="region" aria-label="작품 크게 보기" hidden>
     <div class="frame"><img id="w-img" alt=""></div>
     <div class="card"><div role="status"><b id="w-title"></b><span id="w-meta"></span><span id="w-text"></span></div>
@@ -510,7 +517,7 @@ footer{font-size:15px;border-top:2px solid;padding-top:16px}
   <section class="scene" id="open">
     <h1>구미중부교회</h1>
     <p class="lead">말씀이 삶이 되고, 삶이 아름다운 이야기가 되는 곳. 예배당과 소극장, 갤러리가 함께 있습니다.</p>
-    <div class="seg" role="group" aria-label="무대 바꿔 보기"><button type="button" data-set="theater" aria-pressed="false">소극장</button><button type="button" data-set="church" aria-pressed="false">예배당</button><button type="button" data-set="gallery" aria-pressed="false">갤러리</button></div>
+    <div class="seg" role="group" aria-label="무대 바꿔 보기"><button type="button" data-set="church" aria-pressed="false">예배당</button><button type="button" data-set="theater" aria-pressed="false">소극장</button><button type="button" data-set="gallery" aria-pressed="false">갤러리</button></div>
     <div class="row"><a class="btn full" href="#church">예배 안내</a><a class="btn" href="#theater">소극장 공연</a></div>
     <div class="news" id="news">
       <section><h3><a href="#church">교회 소식</a></h3><div class="roll"><ul id="news-church"></ul></div></section>
@@ -665,7 +672,7 @@ const when = s => {
   const [y, m, d] = s.date.split('-').map(Number), [h, mi] = s.time.split(':').map(Number);
   return `${m}월 ${d}일(${'일월화수목금토'[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}) ${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${mi ? ' ' + mi + '분' : ''}`;
 };
-let coming = [], posters = [], live = false;
+let coming = [], posters = [], live = false, drawDesk = () => {};
 const drawShows = () => {
 const all = T.shows.slice().sort((a, b) => start(a) - start(b)), now = Date.now();
 coming = all.filter(s => +start(s) >= now);
@@ -898,7 +905,7 @@ $('shows').innerHTML = '<div class="empty">공연 일정을 불러오는 중입�
     $('go').textContent = '예약하기';
     $('how').textContent = `자리는 접수하는 즉시 잡힙니다. 변경과 취소는 ${T.phone}로 전화해 주세요.`;
   } catch {}
-  draw(); drawLogin($('lf-name').hidden ? '' : 'name');
+  draw(); drawDesk(); drawLogin($('lf-name').hidden ? '' : 'name');
   if (location.hash === '#seats') $('seats').scrollIntoView({ behavior: 'instant' });
 })();
 
@@ -974,10 +981,30 @@ addEventListener('hashchange', enter); enter();
 const scenes = [...document.querySelectorAll('.scene')], links = [...document.querySelectorAll('.cue a')];
 const segs = [...document.querySelectorAll('.seg button')];
 let current = '';
+/* 첫 화면에서 무대를 바꾸면, 그 무대에서 바로 할 수 있는 일을 함께 보여 줌 */
+const DESK = {
+  church: () => { const w = CHURCH.worship[0], v = CHURCH.sermons[0]; return [w ? `${w[0]} ${w[1]}` : '예배 안내', v ? `최근 설교 〈${v.title}〉` : '', v && ['film', '설교 바로 보기'], ['#church', '예배 시간']]; },
+  theater: () => { const s = coming[0]; return s ? [s.title, when(s), ['#seats', '자리 고르기'], ['#theater', '공연 안내']] : ['다음 공연을 준비하고 있습니다', '객석에 앉아 무대를 미리 볼 수 있습니다.', ['#seats', '객석에 앉아 보기'], ['#theater', '소극장 안내']]; },
+  gallery: () => { const now = exhibitsNow()[0], e = now || exhibitsNext()[0]; return [e ? e.title : '다음 전시를 준비하고 있습니다', e ? [e.artist, now ? '지금 전시' : span(e)].filter(Boolean).join(', ') : '교회 1층에서 그림과 차 한 잔을 즐기세요.', CHURCH.works.length ? ['hang', '작품 바로 보기'] : ['#way', '오시는 길'], ['#gallery', '전시 안내']]; }
+};
+drawDesk = () => {
+  const on = segs.find(b => b.getAttribute('aria-pressed') === 'true'), d = on && DESK[on.dataset.set]();
+  $('desk').hidden = !d; if (!d) return;
+  $('desk').innerHTML = `<b>${esc(d[0])}</b>${d[1] ? `<span>${esc(d[1])}</span>` : ''}<div class="row">${d.slice(2).filter(Boolean).map(([to, t], i) => to[0] === '#' ? `<a class="btn${i ? '' : ' full'}" href="${to}">${t}</a>` : `<button type="button" class="btn full" data-do="${to}">${t}</button>`).join('')}</div>`;
+};
+$('desk').addEventListener('click', e => {
+  const b = e.target.closest('[data-do]'); if (!b) return;
+  if (b.dataset.do === 'film') $('films').querySelector('[data-v]').click();
+  else { hang(0, CHURCH.works, $('works')); $('w-close').focus({ preventScroll: true }); }
+});
+const deskFocus = () => { const b = $('desk').querySelector('[data-do]'); if (!$('desk').hidden && b) b.focus({ preventScroll: true }); };
+$('filmclose').addEventListener('click', deskFocus); $('w-close').addEventListener('click', deskFocus);
 segs.forEach(b => b.onclick = () => {
+  stopFilm(); if (hung >= 0) takeDown();
   const on = b.getAttribute('aria-pressed') !== 'true';
   segs.forEach(x => x.setAttribute('aria-pressed', on && x === b));
   stage.dataset.scene = on ? b.dataset.set : 'open';
+  drawDesk();
 });
 const sync = () => {
   const top = innerWidth <= 820 ? Math.min(stage.offsetHeight, innerHeight * .6) : 0, line = top + (innerHeight - top) * .45;
@@ -988,7 +1015,7 @@ const sync = () => {
   current = stage.dataset.scene = id;
   if (id !== 'church') stopFilm();
   if (hung >= 0 && !$(id).contains(rackBox)) takeDown();
-  segs.forEach(b => b.setAttribute('aria-pressed', false));
+  segs.forEach(b => b.setAttribute('aria-pressed', false)); drawDesk();
   const tab = id === 'seats' ? 'theater' : id;
   links.forEach(a => a.hash === '#' + tab ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
 };
